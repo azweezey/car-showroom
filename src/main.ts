@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CARS, CLIPS, SLOTS, type CarDef, type ClipName } from './cars';
 import { CarAudio, makeContext } from './audio';
 import { Panel, type Btn } from './panels';
+import { loadOwn, saveOwn, deleteOwn, clipFromName } from './own-recordings';
 import './style.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -69,6 +70,8 @@ interface CarInstance {
   label: Panel;
   tris: number;
 }
+let ownClips: Awaited<ReturnType<typeof loadOwn>> = [];
+const ownSet = new Set<string>();   // carId/clip pairs that use a recording picked on this device
 const cars: CarInstance[] = [];
 let selected = 1;
 let detailsOn = false;
@@ -80,6 +83,7 @@ const log = (e: string) => { events.push(e); if (events.length > 200) events.shi
 boot('loading showroom');
 let room!: THREE.Group;
 async function bootAll() {
+ownClips = await loadOwn();
 room = (await load('models/showroom.glb')).scene;
 room.traverse((o) => {
   const m = o as THREE.Mesh;
@@ -127,6 +131,11 @@ for (let i = 0; i < CARS.length; i++) {
   audio.body.position.set(0.95, 0.9, 0.2);
   root.add(audio.exhaust, audio.body);
   await audio.loadPrivate();
+  if (ownClips.some((o) => o.carId === def.id)) {
+    for (const o of ownClips.filter((o) => o.carId === def.id)) {
+      try { audio.setFile(o.clip, await audioCtx.decodeAudioData(o.data.slice(0))); ownSet.add(def.id + '/' + o.clip); } catch { /* unreadable: keep the built-in sound */ }
+    }
+  }
 
   const dots = def.details.map((d) => {
     const dot = new THREE.Mesh(dotGeo, dotMat);
@@ -216,6 +225,96 @@ $('ask-form').addEventListener('submit', (e) => {
   $('ask-done').hidden = false;
   ($('ask-text') as HTMLTextAreaElement).value = '';
 });
+
+// ---------- use my own recordings (kept on this device only) ----------
+const ownRows = $('own-rows');
+const ownStatus = $('own-status');
+const isOwn = (carId: string, clip: ClipName) => ownSet.has(carId + '/' + clip);
+
+async function applyOwnFile(carIndex: number, clip: ClipName, file: File): Promise<boolean> {
+  const car = cars[carIndex];
+  const data = await file.arrayBuffer();
+  let buf: AudioBuffer;
+  try { buf = await audioCtx.decodeAudioData(data.slice(0)); }
+  catch { ownStatus.textContent = "couldn't read " + file.name + " as audio. try wav, mp3, m4a or ogg."; return false; }
+  car.audio.setFile(clip, buf);
+  ownSet.add(car.def.id + '/' + clip);
+  const kept = await saveOwn({ carId: car.def.id, clip, name: file.name, data });
+  log('own:' + car.def.id + ':' + clip);
+  if (!kept) ownStatus.textContent = clip + " loaded for now, but this browser couldn't save it, so pick it again next time.";
+  return true;
+}
+
+function drawOwnRows() {
+  const car = cars[selected];
+  $('own-car').textContent = 'for the ' + car.def.label;
+  ownRows.innerHTML = '';
+  CLIPS.forEach((clip) => {
+    const row = document.createElement('div');
+    row.className = 'own-row';
+    const label = document.createElement('span');
+    label.textContent = SOUND_LABELS[clip];
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'audio/*,.wav,.mp3,.m4a,.ogg,.aac';
+    input.dataset.clip = clip;
+    input.setAttribute('aria-label', SOUND_LABELS[clip] + ' recording');
+    input.addEventListener('change', async () => {
+      const f = input.files?.[0];
+      if (!f) return;
+      ownStatus.textContent = '';
+      if (await applyOwnFile(selected, clip, f)) ownStatus.textContent = SOUND_LABELS[clip] + ' now uses your recording.';
+      drawOwnRows();
+    });
+    const src = document.createElement('span');
+    const own = isOwn(car.def.id, clip);
+    src.className = 'src' + (own ? ' own' : '');
+    src.textContent = own ? 'your recording' : car.audio.hasPrivate(clip) ? 'local recording' : 'built-in sound';
+    row.append(label, input, src);
+    if (own) {
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.textContent = 'remove';
+      rm.dataset.remove = clip;
+      rm.addEventListener('click', async () => {
+        car.audio.clearFile(clip);
+        ownSet.delete(car.def.id + '/' + clip);
+        await deleteOwn(car.def.id, [clip]);
+        ownStatus.textContent = SOUND_LABELS[clip] + ' is back to the built-in sound.';
+        drawOwnRows();
+      });
+      row.append(rm);
+    }
+    ownRows.appendChild(row);
+  });
+}
+$('own-btn').addEventListener('click', () => { ownStatus.textContent = ''; drawOwnRows(); $('own').hidden = false; });
+$('own-close').addEventListener('click', () => { $('own').hidden = true; });
+$('own-multi').addEventListener('change', async () => {
+  const input = $('own-multi') as HTMLInputElement;
+  const files = [...(input.files || [])];
+  input.value = '';
+  if (!files.length) return;
+  const carIndex = selected;
+  const used: string[] = [], skipped: string[] = [];
+  for (const f of files) {
+    const clip = clipFromName(f.name);
+    if (clip && await applyOwnFile(carIndex, clip, f)) used.push(SOUND_LABELS[clip]);
+    else if (!clip) skipped.push(f.name);
+  }
+  ownStatus.textContent = (used.length ? 'loaded: ' + used.join(', ') + '. ' : '') +
+    (skipped.length ? "couldn't tell which clip these are for, so use the rows below: " + skipped.join(', ') : '');
+  drawOwnRows();
+});
+$('own-clear').addEventListener('click', async () => {
+  const car = cars[selected];
+  const mine = CLIPS.filter((c) => isOwn(car.def.id, c));
+  mine.forEach((c) => { car.audio.clearFile(c); ownSet.delete(car.def.id + '/' + c); });
+  await deleteOwn(car.def.id, mine);
+  ownStatus.textContent = 'cleared your recordings for the ' + car.def.label + '.';
+  drawOwnRows();
+});
+
 const detailCard = $('detail-card');
 
 function refresh() {

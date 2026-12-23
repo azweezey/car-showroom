@@ -49,3 +49,10 @@ body.xr .top .tabs, body.xr .tabs, body.xr .bottom, body.xr .top .title, body.xr
   .tabs button { font-size: 13px; padding: 8px 10px; min-height: 38px; }
   .sounds button { font-size: 14px; padding: 10px 2px; }
 }
+.own-rows { display: flex; flex-direction: column; gap: 6px; }
+.own-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 15px; }
+.own-row input[type=file] { max-width: 100%; font-size: 13px; color: #c9ced8; }
+.own-row .src { font-size: 13px; color: #c9ced8; }
+.own-row .src.own { color: #5fe39a; }
+.own-row button { padding: 6px 10px; min-height: 36px; font-size: 13px; }
+@media (max-width: 520px) { .own-row { grid-template-columns: 70px minmax(0, 1fr) auto; row-gap: 2px; } .own-row .src { grid-column: 2 / -1; } }

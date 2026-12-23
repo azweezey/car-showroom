@@ -1,6 +1,7 @@
 // Car sounds. Placeholders are synthesized live with Web Audio (no audio files in the public build).
-// A private demo can override any clip with a local recording: add ?private=1 and put files in
-// private-audio/<carId>/<clip>.wav (that folder is never committed or deployed).
+// Recordings can override any clip, in this order (later wins):
+// 1. ?private=1 with files in private-audio/<carId>/<clip>.wav next to a locally served copy (never committed or deployed).
+// 2. Files Josh picks with "use my own recordings" on the page. Those are kept only in this browser's IndexedDB.
 import * as THREE from 'three';
 import { CLIPS, type CarDef, type ClipName } from './cars';
 
@@ -154,6 +155,16 @@ export class CarAudio {
     }));
   }
   hasPrivate(c: ClipName) { return this.files.has(c); }
+
+  // Use a recording picked on this device for one clip (replaces anything loaded before).
+  setFile(c: ClipName, buf: AudioBuffer) {
+    this.files.set(c, buf);
+    if (c === 'idle' && this.running) { this.stopEngineLoop(0.05); this.startEngineLoop(); }
+  }
+  clearFile(c: ClipName) {
+    this.files.delete(c);
+    if (c === 'idle' && this.running) { this.stopEngineLoop(0.05); this.startEngineLoop(); }
+  }
 
   private later(fn: () => void, ms: number) { this.timers.push(window.setTimeout(fn, ms)); }
   private clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; }

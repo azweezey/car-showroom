@@ -96,6 +96,66 @@ try {
   check('no console errors on phone viewport', merrors.length === 0, merrors.join(' | '));
   await mctx.close();
 
+  // "use my own recordings": pick files from the device, kept in IndexedDB, never uploaded
+  const octx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const oerrors = [];
+  const uploads = [];
+  octx.on('request', (r) => { if (!['GET', 'HEAD'].includes(r.method())) uploads.push(r.method() + ' ' + r.url()); });
+  const op = await octx.newPage(); watch(op, oerrors);
+  const boot = async () => { await op.goto(url, { waitUntil: 'load' }); await op.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 }); await op.waitForTimeout(800); };
+  await boot();
+  const wav = (name, seconds) => {
+    const rate = 22050, n = Math.floor(rate * seconds), b = Buffer.alloc(44 + n * 2);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12);
+    b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+    b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 20) * 8000), 44 + i * 2);
+    return { name, mimeType: 'audio/wav', buffer: b };
+  };
+  s = await state(op);
+  check('own recordings: default is the built-in synthesized sounds', s.cars.every((c) => c.privateClips.length === 0));
+  check('own recordings: control is on the page', await op.isVisible('#own-btn'));
+  await op.click('#car-tabs button[data-i="0"]');
+  await op.click('#own-btn');
+  check('own recordings: panel opens for the selected car', await op.isVisible('#own') && /classic sports car/.test(await op.textContent('#own-car')));
+  await op.setInputFiles('#own-multi', [wav('testcar-start.wav', 0.4), wav('testcar-idle.wav', 0.5), wav('testcar-rev.wav', 0.3)]);
+  await op.waitForTimeout(800);
+  for (const clip of ['shutoff', 'door', 'trunk']) {
+    await op.setInputFiles('#own-rows input[data-clip="' + clip + '"]', wav('my-' + clip + '.wav', 0.3));
+    await op.waitForTimeout(400);
+  }
+  s = await state(op);
+  check('own recordings: all six clips load for the selected car', CLIPS.every((c) => s.cars[0].privateClips.includes(c)) && s.cars[1].privateClips.length === 0 && s.cars[2].privateClips.length === 0, s.cars.map((c) => c.id + ':[' + c.privateClips.join(',') + ']').join(' '));
+  if (shots) await op.screenshot({ path: path.join(proofDir, 'own-recordings.png') });
+  await op.click('#own-close');
+  for (const clip of CLIPS) { await op.evaluate((c) => window.__SHOWROOM__.play(c), clip); await op.waitForTimeout(150); }
+  s = await state(op);
+  check('own recordings: the six sound buttons play the picked recordings', CLIPS.every((c) => s.events.includes('sound:classic:' + c + ':private')), s.events.filter((e) => e.startsWith('sound:')).join(','));
+  await boot();
+  s = await state(op);
+  check('own recordings: still there after a reload (saved on this device)', CLIPS.every((c) => s.cars[0].privateClips.includes(c)), s.cars[0].privateClips.join(','));
+  await op.click('#car-tabs button[data-i="0"]');
+  await op.click('#own-btn');
+  await op.click('#own-rows button[data-remove="door"]'); await op.waitForTimeout(300);
+  s = await state(op);
+  check('own recordings: remove puts one clip back to the built-in sound', !s.cars[0].privateClips.includes('door') && s.cars[0].privateClips.length === 5);
+  await op.click('#own-clear'); await op.waitForTimeout(300);
+  await boot();
+  s = await state(op);
+  check('own recordings: clear removes them, also after a reload', s.cars.every((c) => c.privateClips.length === 0));
+  check('own recordings: nothing was uploaded (no non-GET requests)', uploads.length === 0, uploads.join(' | '));
+  check('own recordings: no console or page errors', oerrors.length === 0, oerrors.join(' | '));
+  await octx.close();
+
+  // Ask form wording
+  const actx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+  const ap = await actx.newPage();
+  await ap.goto(url, { waitUntil: 'load' });
+  await ap.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 });
+  const askText = await ap.evaluate(() => document.getElementById('ask-form').textContent);
+  check('Ask form says the question is saved only on this device', /saved only on this device/i.test(askText) && !/sales team/i.test(askText) && !/\bsend\b/i.test(askText), askText.replace(/\s+/g, ' ').trim());
+  await actx.close();
+
   const pctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
   const perrors = [];
   const pp = await pctx.newPage(); watch(pp, perrors);

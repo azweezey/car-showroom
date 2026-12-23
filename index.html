@@ -105,6 +105,7 @@
       <button id="details-btn" type="button">details</button>
       <button id="ask-btn" type="button" class="accent">Ask about this car</button>
       <button id="credits-btn" type="button">credits</button>
+      <button id="own-btn" type="button">use my own recordings</button>
     </div>
     <p class="tip">drag to spin · pinch to zoom · tap a car to choose it · in VR: walk, or left stick to teleport</p>
   </div>
@@ -114,12 +115,26 @@
   <div id="ask" class="modal" hidden role="dialog" aria-label="Ask about this car">
     <form id="ask-form" class="sheet">
       <h2>Ask about this car</h2>
-      <p>Send a question to the sales team.</p>
+      <p>Your question is saved only on this device. Nothing is sent to anyone.</p>
       <label>your name <input id="ask-name" type="text" autocomplete="name" /></label>
       <label>your question <textarea id="ask-text" rows="3" required></textarea></label>
-      <p id="ask-done" class="done" hidden>Thanks. Your question was saved for the sales team.</p>
-      <div class="row"><button type="submit" class="accent">send</button><button id="ask-close" type="button">close</button></div>
+      <p id="ask-done" class="done" hidden>Thanks. Your question was saved only on this device. Nothing was sent.</p>
+      <div class="row"><button type="submit" class="accent">save on this device</button><button id="ask-close" type="button">close</button></div>
     </form>
+  </div>
+
+  <div id="own" class="modal" hidden role="dialog" aria-label="Use my own recordings">
+    <div class="sheet">
+      <h2>use my own recordings</h2>
+      <p id="own-car"></p>
+      <p>Pick audio files from this device for the selected car. They are saved only in this browser on this device and are never uploaded. Clips without a recording keep the built-in sounds.</p>
+      <label>pick several files at once (file names should include start, idle, rev, shutoff, door or trunk)
+        <input id="own-multi" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.aac" multiple />
+      </label>
+      <div id="own-rows" class="own-rows"></div>
+      <p id="own-status" class="done" aria-live="polite"></p>
+      <div class="row"><button id="own-clear" type="button">clear this car's recordings</button><button id="own-close" type="button">close</button></div>
+    </div>
   </div>
 
   <div id="credits" class="modal" hidden role="dialog" aria-label="Credits">
