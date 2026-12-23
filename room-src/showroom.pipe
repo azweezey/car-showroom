@@ -1,0 +1,52 @@
+# Unbranded car showroom, built with Bob. Metres, Z up (Bob writes Y-up glTF).
+# Interior 20 m (X) x 13 m (Y), ceiling at 4.6 m. Entrance side is -Y (three.js +Z).
+# Three display platforms along X at -6, 0, +6. Reception counter at the back-left corner.
+smooth(35)
+
+# ---- floor: polished light stone slab
+floor = box(20.6, 13.6, 0.2, z0=-0.2)
+  | mat("marble", color=(0.80, 0.80, 0.78), roughness=0.22)
+
+# ---- walls: bright white, with a thin dark baseboard strip
+wall_back  = box(20.6, 0.3, 4.6, at=(0, 6.65, 0), z0=0)   | mat(color=(0.93, 0.93, 0.92), roughness=0.85)
+wall_left  = box(0.3, 13.6, 4.6, at=(-10.15, 0, 0), z0=0) | mat(color=(0.91, 0.91, 0.90), roughness=0.85)
+wall_right = box(0.3, 13.6, 4.6, at=(10.15, 0, 0), z0=0)  | mat(color=(0.91, 0.91, 0.90), roughness=0.85)
+wall_front = box(20.6, 0.3, 4.6, at=(0, -6.65, 0), z0=0)  | mat(color=(0.92, 0.92, 0.91), roughness=0.85)
+baseboard = box(20.0, 13.0, 0.12, z0=0) | cut(box(19.9, 12.9, 0.2, z0=-0.05)) | mat(color=(0.12, 0.12, 0.13), metallic=0.4, roughness=0.4)
+
+# ---- ceiling with a recessed centre panel
+ceiling = box(20.6, 13.6, 0.2, z0=4.6) | mat(color=(0.95, 0.95, 0.94), roughness=0.9)
+ceiling_panel = box(14.0, 8.0, 0.06, z0=4.54) | mat(color=(0.88, 0.88, 0.87), roughness=0.9)
+
+# ---- ceiling light strips: long glowing bars over the cars and along the sides
+lights_main = box(1.0, 9.0, 0.05, at=[(-6, 0, 0), (0, 0, 0), (6, 0, 0)], z0=4.49)
+  | mat(color=(1, 1, 1), emissive=(1.0, 0.98, 0.94), emission=6)
+lights_side = box(16.0, 0.35, 0.05, at=[(0, 5.4, 0), (0, -5.4, 0)], z0=4.54)
+  | mat(color=(1, 1, 1), emissive=(1.0, 0.98, 0.94), emission=5)
+
+# ---- display platforms: low round plinths with a brushed metal rim
+plinth = cyl(2.9, 0.08, segs=64, z0=0) | bevel(top_rim, 0.015, segs=2)
+  | mat(color=(0.20, 0.20, 0.21), metallic=0.2, roughness=0.35)
+plinths = plinth | move(-6, 0, 0) | array(3, (6, 0, 0))
+plinth_rim = pipe(2.92, 2.88, 0.03, segs=64, z0=0.06) | mat("brushed_steel", roughness=0.3)
+plinth_rims = plinth_rim | move(-6, 0, 0) | array(3, (6, 0, 0))
+
+# ---- reception counter at the back left, rounded ends, wood front, stone top
+counter = box(3.2, 0.8, 1.02, at=(-7.6, 5.4, 0), z0=0) | bevel(vertical, 0.25, segs=6)
+  | mat("walnut", roughness=0.45)
+counter_top = box(3.4, 0.95, 0.05, at=(-7.6, 5.4, 0), z0=1.02) | bevel(vertical, 0.3, segs=6)
+  | mat("marble", color=(0.18, 0.18, 0.19), roughness=0.2)
+
+# ---- a low bench for visitors on the right wall
+bench = box(2.4, 0.6, 0.42, at=(7.8, 5.6, 0), z0=0.04) | bevel(vertical, 0.08, segs=3) | bevel(top_rim, 0.03, segs=2)
+  | mat("fabric", color=(0.35, 0.33, 0.31), roughness=0.9)
+bench_feet = box(2.2, 0.45, 0.05, at=(7.8, 5.6, 0), z0=0) | mat(color=(0.1, 0.1, 0.1), metallic=0.6, roughness=0.4)
+
+# ---- back wall accent: three tall light panels behind the cars
+accent = box(2.6, 0.04, 3.2, at=[(-6, 6.47, 0), (0, 6.47, 0), (6, 6.47, 0)], z0=0.7)
+  | mat(color=(0.97, 0.96, 0.93), emissive=(1.0, 0.97, 0.9), emission=1.2)
+
+# lighting for Bob's own preview render only
+light("area", at=(0, 0, 4.4), look=(0, 0, 0), size=8, power=900)
+light("area", at=(0, -5, 3.5), look=(0, 0, 0.5), size=4, power=300)
+camera(at=(9, -12, 6.5), look=(0, 0.5, 0.8), fov=55)

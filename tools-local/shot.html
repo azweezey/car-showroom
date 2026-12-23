@@ -1,0 +1,33 @@
+<!doctype html><html><body style="margin:0"><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w')||800), H = +(q.get('h')||500);
+const r = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+r.setSize(W,H); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xdfe3e8);
+const pmrem = new THREE.PMREMGenerator(r); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.2));
+const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(3,6,4); scene.add(d);
+const cam = new THREE.PerspectiveCamera(+(q.get('fov')||35), W/H, 0.01, 500);
+const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js'); const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m'));
+const obj = gltf.scene;
+if (q.get('nonormal')) obj.traverse(o=>{ if(o.isMesh){ o.material.normalMap=null; o.material.needsUpdate=true; } });
+const gl=[...(new Set())]; obj.traverse(o=>{ if(o.isMesh) gl.push(o); }); if (q.get('pick')) { const cam2 = null; }
+if (q.get('hide')) { const re = new RegExp(q.get('hide'),'i'); obj.traverse(o=>{ if (re.test(o.name)) o.visible=false; }); }
+scene.add(obj);
+const box = new THREE.Box3().setFromObject(obj); const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Vector3());
+const rad = Math.max(s.x,s.y,s.z);
+const view = q.get('v') || 'q';
+const dirs = { q:[1,0.55,1], f:[0,0.3,1], b:[0,0.3,-1], l:[1,0.3,0], r:[-1,0.3,0], t:[0,1,0.01], qr:[-1,0.55,-1], qf:[-1,0.5,1] };
+const dv = view.includes(',') ? new THREE.Vector3(...view.split(',').map(Number)).normalize() : new THREE.Vector3(...(dirs[view]||dirs.q)).normalize();
+if (q.get('look')) { const L = q.get('look').split(',').map(Number); c.set(L[0],L[1],L[2]); }
+const dist = (q.get('look') ? +(q.get('zd')||1.2) : rad*1.55);
+cam.position.copy(c).addScaledVector(dv, dist); cam.lookAt(c);
+if (q.get('grid')) scene.add(new THREE.GridHelper(rad*3, 20));
+r.render(scene, cam);
+let tris=0, draws=0; obj.traverse(o=>{ if(o.isMesh && o.visible){ const g=o.geometry; tris += (g.index?g.index.count:g.attributes.position.count)/3; draws += Array.isArray(o.material)?g.groups.length:1; }});
+window.__info = {size:s.toArray(), center:c.toArray(), min:box.min.toArray(), max:box.max.toArray(), tris, draws};
+window.__done = true;
+</script></body></html>

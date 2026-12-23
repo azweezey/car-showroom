@@ -1,0 +1,8 @@
+node_modules/
+dist-local/
+private-audio/
+models-src/
+public/cand/
+*.zip
+*.wav
+*.mp4

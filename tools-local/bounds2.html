@@ -1,0 +1,11 @@
+<!doctype html><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const q = new URLSearchParams(location.search);
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m'));
+g.scene.updateMatrixWorld(true);
+const out=[]; const v = new THREE.Vector3();
+g.scene.traverse(o=>{ if(o.isMesh){ const p=o.geometry.attributes.position; const b=new THREE.Box3(); for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld); b.expandByPoint(v);} out.push([o.name,o.material.name,b.min.toArray().map(x=>+x.toFixed(2)),b.max.toArray().map(x=>+x.toFixed(2)), p.count, o.geometry.attributes.position.normalized, !!o.geometry.attributes.position.isInterleavedBufferAttribute]); }});
+window.__out = out; window.__done = true;
+</script>
