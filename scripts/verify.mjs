@@ -13,7 +13,12 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 
 function watch(page, errors) {
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // a missing private clip is a 404 by design; the app falls back to the synthesized sound
+    if (/404/.test(m.text()) && /private-audio/.test(m.location()?.url || '')) return;
+    errors.push(m.text());
+  });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('private-audio')) errors.push(`HTTP ${r.status()} ${r.url()}`); });
 }
