@@ -156,6 +156,88 @@ try {
   check('Ask form says the question is saved only on this device', /saved only on this device/i.test(askText) && !/sales team/i.test(askText) && !/\bsend\b/i.test(askText), askText.replace(/\s+/g, ' ').trim());
   await actx.close();
 
+
+  // Paint studio + interior cutaway (luxury sedan)
+  const tctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const terrors = [];
+  const tp = await tctx.newPage(); watch(tp, terrors);
+  const reqs = [];
+  tp.on('request', (r) => reqs.push(r.url()));
+  await tp.goto(url, { waitUntil: 'load' });
+  await tp.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 });
+  await tp.waitForTimeout(1200);
+  const P = async () => (await state(tp)).paint;
+  check('paint: studio loaded for the luxury sedan', Boolean(await P()));
+  check('paint: parts manifest shipped', reqs.some((u) => u.endsWith('/models/luxury-sedan-parts.json')));
+  const manifest = await tp.evaluate(async () => (await fetch(new URL('models/luxury-sedan-parts.json', location.href))).text());
+  check('paint: shipped parts manifest has no brand names', !/bentley|flying|spur|porsche|ferrari/i.test(manifest));
+  const glbText = await tp.evaluate(async () => { const b = new Uint8Array(await (await fetch(new URL('models/luxury-sedan.glb', location.href))).arrayBuffer()); const len = new DataView(b.buffer).getUint32(12, true); return new TextDecoder().decode(b.slice(20, 20 + len)); });
+  check('paint: shipped luxury sedan GLB has no brand names or badge parts', !/bentley|flying|spur/i.test(glbText) && !/badge|license_plate|marking/i.test(glbText));
+  await tp.click('#paint-btn'); await tp.waitForTimeout(200);
+  check('paint: panel opens for the luxury sedan', await tp.isVisible('#paint'));
+  await tp.click('#paint-swatches button[data-hex="#183d31"]'); await tp.waitForTimeout(200);
+  let ps = await P();
+  const ext = Object.keys(ps.colors).filter((k) => k.startsWith('ext_'));
+  check('paint: "all exterior paint" + swatch recolours every exterior paint zone', ext.length >= 25 && ext.every((k) => ps.colors[k] === '#183d31'), `${ext.length} zones`);
+  await tp.click('#paint-groups button[data-group="rims"]');
+  await tp.click('#paint-swatches button[data-hex="#c8ced4"]');
+  await tp.click('#paint-groups button[data-group="calipers"]');
+  await tp.click('#paint-swatches button[data-hex="#11161c"]');
+  ps = await P();
+  check('paint: rims and calipers groups recolour', Object.keys(ps.colors).filter((k) => /_rim_/.test(k)).length === 8 && Object.keys(ps.colors).filter((k) => k.startsWith('wheel_brake_caliper_')).length === 4);
+  await tp.selectOption('#paint-category', 'int');
+  await tp.selectOption('#paint-part', 'int_dashboard_upper');
+  await tp.$eval('#paint-custom', (el) => { el.value = '#a3693f'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  ps = await P();
+  check('paint: individual part from the list + custom colour', ps.target === 'int_dashboard_upper' && ps.colors.int_dashboard_upper === '#a3693f');
+  await tp.click('#paint-reset-part'); ps = await P();
+  check('paint: reset part restores only that part', !ps.colors.int_dashboard_upper && Object.keys(ps.colors).length > 0);
+  // tap a paintable surface on the car to select it
+  await tp.mouse.click(470, 470); await tp.waitForTimeout(200);
+  ps = await P();
+  check('paint: tapping a paintable part on the car selects it', ps.target === 'ext_bumper_front', ps.target);
+  await tp.click('#cutaway-btn'); await tp.waitForTimeout(300);
+  check('paint: interior cutaway turns on', (await P()).cutaway === true);
+  await tp.click('#paint-groups button[data-group="seats"]');
+  await tp.click('#paint-swatches button[data-hex="#842b3b"]');
+  ps = await P();
+  check('paint: "all seats" recolours the seats', Object.keys(ps.colors).filter((k) => k.startsWith('int_seat_')).length === 10);
+  if (shots) {
+    await tp.waitForTimeout(500);
+    await tp.screenshot({ path: path.join(proofDir, 'paint-interior.png') });
+  }
+  // fresh load, front three-quarter view, exterior paint only
+  await tp.goto(url, { waitUntil: 'load' });
+  await tp.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 });
+  await tp.waitForTimeout(1200);
+  await tp.click('#paint-btn');
+  await tp.click('#paint-groups button[data-group="exterior"]');
+  await tp.click('#paint-swatches button[data-hex="#183d31"]');
+  if (shots) { await tp.waitForTimeout(800); await tp.screenshot({ path: path.join(proofDir, 'paint-exterior.png') }); }
+  await tp.click('#car-tabs button[data-i="2"]'); await tp.waitForTimeout(300);
+  ps = await P();
+  check('paint: switching cars turns the cutaway off and closes the paint panel', ps.cutaway === false && ps.open === false && (await tp.isDisabled('#paint-btn')) && (await tp.isHidden('#paint')));
+  await tp.click('#car-tabs button[data-i="1"]'); await tp.waitForTimeout(300);
+  await tp.click('#paint-btn');
+  check('paint: colours stay while switching cars and back', Object.keys((await P()).colors).length > 0);
+  await tp.click('#paint-reset-all'); ps = await P();
+  check('paint: reset all restores every original colour', Object.keys(ps.colors).length === 0);
+  check('paint: no console or page errors', terrors.length === 0, terrors.join(' | '));
+  await tctx.close();
+
+  const phctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const pherrors = [];
+  const php = await phctx.newPage(); watch(php, pherrors);
+  await php.goto(url, { waitUntil: 'load' });
+  await php.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 });
+  await php.waitForTimeout(1200);
+  await php.tap('#paint-btn'); await php.waitForTimeout(300);
+  const pb = await php.evaluate(() => { const el = document.getElementById('paint'); const r = el.getBoundingClientRect(); return { fits: r.left >= 0 && r.right <= innerWidth + 1, allVisible: el.scrollHeight <= el.clientHeight + 1, open: !el.hidden }; });
+  check('paint: phone panel opens, fits the width, all controls visible without scrolling', pb.open && pb.fits && pb.allVisible, JSON.stringify(pb));
+  if (shots) await php.screenshot({ path: path.join(proofDir, 'paint-phone.png') });
+  check('paint: no console errors on phone viewport', pherrors.length === 0, pherrors.join(' | '));
+  await phctx.close();
+
   const pctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
   const perrors = [];
   const pp = await pctx.newPage(); watch(pp, perrors);

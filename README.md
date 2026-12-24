@@ -13,7 +13,9 @@ A small 3D car showroom with three unbranded cars. It runs in a phone or desktop
 - **details** shows example tap points (price, mileage, year) on the selected car.
 - **Ask about this car** opens a form. It says the question is saved only on this device and nothing is sent. Questions stay in localStorage on that device.
 - **credits** lists every model with its artist and license.
+- **paint** (luxury sedan only) opens the paint studio. Pick a target: **all exterior paint**, **all seats**, **all rims**, **brake calipers**, or one part from the category filter (paintable / exterior / interior / wheels / trim) and part list. You can also tap a paintable surface on the car. Then tap a colour swatch (racing green, ivory, burgundy, deep blue, saddle, charcoal, silver, midnight) or pick a **custom** colour. **reset part** restores the target, **reset all** restores the whole car. **interior cutaway** hides the body shell, roof, glass, lights and headliner so you can see and recolour the seats, dash and cabin trim. Switching to another car turns the cutaway off and closes the panel. Paint choices last until the page reloads.
 - Quest (immersive-vr): walk around room-scale, left hand or left stick to teleport, right stick left/right to snap turn 30 degrees, right hand or controller ray to press panel buttons and pick cars. Exhaust sound comes from the back of the car (positional audio). Hands and controllers both work.
+- Quest paint: when the luxury sedan is selected, the glass panel has a **paint + interior cutaway** button. The paint panel has **interior cutaway**, target buttons (**exterior**, **seats**, **rims**, **calipers**, **aimed part**), 8 colour swatches, **reset target**, **reset all** and **back**. With the paint panel open, point the right hand or controller at the luxury sedan and pull the trigger or pinch to pick the part you are aiming at; it becomes the target.
 
 ## Cars
 
@@ -23,7 +25,7 @@ A small 3D car showroom with three unbranded cars. It runs in a phone or desktop
 | luxury sedan | `public/models/luxury-sedan.glb` | "Bentley Flying Spur Photorealistic 3D Car Model." by sherif shawky | CC-BY-4.0 |
 | sedan | `public/models/sedan.glb` | "Black Sedan Car" from the Mint CC0 library | CC0 |
 
-Logos, badges, brand lettering and plates were removed from the first two models. The luxury sedan went from about 1.58 million triangles to 177,024, and from 119 meshes to 32 draws. The room was built with Bob (`room-src/showroom.pipe`).
+Logos, badges, brand lettering and plates were removed from the first two models. The luxury sedan now uses the paint-parts version of the same model: badges, the front plate and the winged grille emblem removed, both brand textures removed, 287,008 triangles. Sections that share a material look are merged into 37 meshes, and each paintable part keeps its own range inside its mesh and gets its colour from vertex colours, so parts stay separately paintable. `public/models/luxury-sedan-parts.json` lists the kept parts and those ranges. The model build script is `tools-local/build-lux-paint.mjs` (local only). The room was built with Bob (`room-src/showroom.pipe`).
 
 ## Develop
 
@@ -46,5 +48,5 @@ Source lives on `main`. The built site (`dist-local/`) is pushed to the `gh-page
 ## Next
 
 - Josh tests it on the Quest 2 and reports what he saw.
-- Clean up the luxury sedan interior and wheel hubs, which got faceted from the hard triangle cut.
+- Josh tests the new luxury sedan, paint studio and interior cutaway on the Quest 2.
 - Real recorded sounds, once approved for public use.

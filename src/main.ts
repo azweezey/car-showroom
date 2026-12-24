@@ -6,6 +6,7 @@ import { CARS, CLIPS, SLOTS, type CarDef, type ClipName } from './cars';
 import { CarAudio, makeContext } from './audio';
 import { Panel, type Btn } from './panels';
 import { loadOwn, saveOwn, deleteOwn, clipFromName } from './own-recordings';
+import { PaintStudio, loadManifest, SWATCHES, type Target, type GroupId } from './paint';
 import './style.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -159,6 +160,18 @@ for (let i = 0; i < CARS.length; i++) {
   cars.push({ def, root, model, audio, dots, runLight, label, tris });
 }
 
+// ---------- paint studio (luxury sedan only) ----------
+const LUX = CARS.findIndex((d) => d.id === 'luxury');
+let studio: PaintStudio | null = null;
+let paintOpen = false;
+let target: Target = { kind: 'group', group: 'exterior' };
+let vrPaintOpen = false;
+try {
+  const manifest = await loadManifest(BASE + 'models/luxury-sedan-parts.json');
+  studio = new PaintStudio(cars[LUX].model, manifest);
+} catch (e) { console.warn('paint studio unavailable', e); }
+const luxSelected = () => selected === LUX && !!studio;
+
 function drawLabel(i: number) {
   const c = cars[i];
   const p = c.label;
@@ -181,6 +194,11 @@ function selectCar(i: number) {
   if (cars[selected].audio.running) cars[selected].audio.play('shutoff');
   selected = i;
   log('select:' + cars[i].def.id);
+  if (i !== LUX) {
+    if (studio?.cutaway) studio.setCutaway(false);
+    paintOpen = false;
+    vrPaintOpen = false;
+  }
   if (!renderer.xr.isPresenting) focusPhoneCamera(true);
   refresh();
 }
@@ -315,6 +333,91 @@ $('own-clear').addEventListener('click', async () => {
   drawOwnRows();
 });
 
+
+// ---------- paint studio UI (phone / desktop) ----------
+const paintPanel = $('paint');
+const paintBtn = $('paint-btn') as HTMLButtonElement;
+const partSel = $('paint-part') as HTMLSelectElement;
+const catSel = $('paint-category') as HTMLSelectElement;
+const swatchBox = $('paint-swatches');
+SWATCHES.forEach((sw) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.style.background = sw.hex;
+  b.title = sw.name;
+  b.dataset.hex = sw.hex;
+  b.setAttribute('aria-label', sw.name);
+  b.addEventListener('click', () => applyPaint(sw.hex));
+  swatchBox.appendChild(b);
+});
+
+function applyPaint(hex: string) {
+  if (!studio || !luxSelected()) return;
+  const n = studio.paint(target, hex);
+  log(`paint:${target.kind === 'part' ? target.id : target.group}:${hex}:${n}`);
+  drawPaintUi();
+}
+function setTarget(t: Target) { target = t; log('paint-target:' + (t.kind === 'part' ? t.id : t.group)); drawPaintUi(); }
+
+function fillPartList() {
+  if (!studio) return;
+  const cat = catSel.value;
+  const list = studio.parts.filter((p) => p.paintable && (cat === 'paintable' || p.category === cat));
+  partSel.innerHTML = '';
+  const none = document.createElement('option');
+  none.value = '';
+  none.textContent = 'pick a part…';
+  partSel.appendChild(none);
+  for (const p of list) {
+    const o = document.createElement('option');
+    o.value = p.part_id;
+    o.textContent = p.label;
+    partSel.appendChild(o);
+  }
+  partSel.value = target.kind === 'part' && list.some((p) => p.part_id === (target as any).id) ? (target as Target & { id: string }).id : '';
+}
+catSel.addEventListener('change', fillPartList);
+partSel.addEventListener('change', () => { if (partSel.value) setTarget({ kind: 'part', id: partSel.value }); });
+$('paint-groups').addEventListener('click', (e) => {
+  const g = (e.target as HTMLElement).closest('button')?.dataset.group as GroupId | undefined;
+  if (g) setTarget({ kind: 'group', group: g });
+});
+($('paint-custom') as HTMLInputElement).addEventListener('input', (e) => applyPaint((e.target as HTMLInputElement).value));
+$('paint-reset-part').addEventListener('click', () => { studio?.reset(target); log('paint-reset:target'); drawPaintUi(); });
+$('paint-reset-all').addEventListener('click', () => { studio?.reset(); log('paint-reset:all'); drawPaintUi(); });
+function toggleCutaway() {
+  if (!studio || !luxSelected()) return;
+  studio.setCutaway(!studio.cutaway);
+  log('cutaway:' + studio.cutaway);
+  if (!renderer.xr.isPresenting) orbit.pitch = studio.cutaway ? Math.max(orbit.pitch, 0.95) : 0.22;
+  if (studio.cutaway && target.kind === 'group' && target.group === 'exterior') target = { kind: 'group', group: 'seats' };
+  refresh();
+}
+$('cutaway-btn').addEventListener('click', toggleCutaway);
+paintBtn.addEventListener('click', () => {
+  if (!luxSelected()) return;
+  paintOpen = !paintOpen;
+  if (paintOpen) fillPartList();
+  refresh();
+});
+$('paint-close').addEventListener('click', () => { paintOpen = false; refresh(); });
+
+function drawPaintUi() {
+  const ok = luxSelected();
+  paintBtn.disabled = !ok;
+  paintBtn.classList.toggle('on', ok && paintOpen);
+  paintPanel.hidden = !(ok && paintOpen);
+  document.body.classList.toggle('painting', ok && paintOpen);
+  if (!studio) return;
+  $('cutaway-btn').classList.toggle('on', studio.cutaway);
+  $('cutaway-btn').textContent = studio.cutaway ? 'interior cutaway on' : 'interior cutaway';
+  [...$('paint-groups').children].forEach((b) => b.classList.toggle('on', target.kind === 'group' && (b as HTMLElement).dataset.group === target.group));
+  if (target.kind === 'part') partSel.value = [...partSel.options].some((o) => o.value === (target as any).id) ? (target as any).id : '';
+  else partSel.value = '';
+  const cur = target.kind === 'part' ? studio.colorOf(target.id) : null;
+  $('paint-target').textContent = 'target: ' + studio.targetLabel(target) + (cur ? ' · ' + cur : '');
+}
+
 const detailCard = $('detail-card');
 
 function refresh() {
@@ -332,8 +435,11 @@ function refresh() {
     drawLabel(i);
     c.label.mesh.visible = renderer.xr.isPresenting;
   });
-  vrPanel.mesh.visible = renderer.xr.isPresenting;
+  vrPanel.mesh.visible = renderer.xr.isPresenting && !vrPaintOpen;
+  vrPaint.mesh.visible = renderer.xr.isPresenting && vrPaintOpen && luxSelected();
   drawVrPanel();
+  drawVrPaint();
+  drawPaintUi();
   drawVrAsk();
 }
 
@@ -419,7 +525,19 @@ function endPointer(e: PointerEvent) {
     return;
   }
   detailCard.hidden = true;
-  const hit = raycaster.intersectObjects(cars.map((c) => c.model), true)[0];
+  const hits = raycaster.intersectObjects(cars.map((c) => c.model), true).filter((h) => h.object.visible);
+  const hit = hits[0];
+  if (hit && paintOpen && luxSelected() && hit.object.userData.carIndex === LUX) {
+    // first paintable surface under the tap (skip glass and other protected bits in front of it)
+    const ph = hits.find((h) => h.object.userData.carIndex === LUX && studio!.partFromHit(h)?.paintable);
+    if (ph) {
+      const part = studio!.partFromHit(ph)!;
+      catSel.value = 'paintable';
+      fillPartList();
+      setTarget({ kind: 'part', id: part.part_id });
+      return;
+    }
+  }
   if (hit) selectCar(hit.object.userData.carIndex);
 }
 canvas.addEventListener('pointerup', endPointer);
@@ -428,7 +546,7 @@ canvas.addEventListener('wheel', (e) => { if (!renderer.xr.isPresenting) orbit.u
 
 // ---------- VR panels ----------
 // Sound panel stands to the right of each car, facing the entrance (+Z).
-const vrPanel = new Panel(1.5, 1.25);
+const vrPanel = new Panel(1.5, 1.45);
 scene.add(vrPanel.mesh);
 const vrAsk = new Panel(1.1, 0.5);
 scene.add(vrAsk.mesh);
@@ -452,6 +570,7 @@ function drawVrPanel() {
   btns.push({ id: 'details', label: detailsOn ? 'details on' : 'details', x: 1.0, y: 0.74, w: 0.42, h: 0.18, active: detailsOn });
   btns.push({ id: 'ask', label: 'ask about this car', x: 0.08, y: 0.97, w: 0.9, h: 0.2, accent: true });
   btns.push({ id: 'credits', label: 'credits', x: 1.02, y: 0.97, w: 0.4, h: 0.2 });
+  if (luxSelected()) btns.push({ id: 'paint', label: 'paint + interior cutaway', x: 0.08, y: 1.21, w: 1.34, h: 0.18, accent: true });
   p.drawButtons(btns);
 }
 function drawVrAsk() {
@@ -479,6 +598,56 @@ function drawVrCredits() {
   vrCredits.drawButtons([{ id: 'close', label: 'close', x: 1.55, y: 0.04, w: 0.38, h: 0.12 }]);
 }
 
+
+// VR paint panel: replaces the sound panel while open (luxury sedan only).
+const vrPaint = new Panel(1.5, 1.45);
+vrPaint.mesh.visible = false;
+scene.add(vrPaint.mesh);
+let vrAimed: string | null = null;   // last part picked with the right-hand ray
+
+function drawVrPaint() {
+  const p = vrPaint;
+  const pos = cars[LUX].root.position;
+  p.mesh.position.set(pos.x + 2.55, 1.35, pos.z + 1.3);
+  p.mesh.rotation.set(0, -0.55, 0);
+  if (!studio) return;
+  p.clear();
+  p.text({ text: 'paint · luxury sedan', x: 0.08, y: 0.1, size: 0.09, bold: true });
+  const aimed = target.kind === 'part' ? studio.targetLabel(target) : '';
+  p.text({ text: 'target: ' + studio.targetLabel(target), x: 0.08, y: 0.22, size: 0.065, color: '#ffd479' });
+  void aimed;
+  const btns: Btn[] = [];
+  btns.push({ id: 'pcut', label: studio.cutaway ? 'interior cutaway on' : 'interior cutaway', x: 0.8, y: 0.03, w: 0.62, h: 0.14, active: studio.cutaway });
+  const groups: [string, string][] = [['exterior', 'exterior'], ['seats', 'seats'], ['rims', 'rims'], ['calipers', 'calipers'], ['aimed', 'aimed part']];
+  groups.forEach(([g, label], k) => {
+    const active = g === 'aimed' ? target.kind === 'part' : target.kind === 'group' && target.group === g;
+    btns.push({ id: 'pt:' + g, label, x: 0.08 + k * 0.272, y: 0.31, w: 0.252, h: 0.17, active, disabled: g === 'aimed' && !vrAimed });
+  });
+  SWATCHES.forEach((sw, k) => {
+    const col = k % 4, row = Math.floor(k / 4);
+    btns.push({ id: 'pc:' + sw.hex, label: sw.name.toLowerCase(), x: 0.08 + col * 0.34, y: 0.53 + row * 0.2, w: 0.32, h: 0.17 });
+  });
+  btns.push({ id: 'preset', label: 'reset target', x: 0.08, y: 0.97, w: 0.5, h: 0.18 });
+  btns.push({ id: 'presetall', label: 'reset all', x: 0.62, y: 0.97, w: 0.38, h: 0.18 });
+  btns.push({ id: 'pback', label: 'back', x: 1.04, y: 0.97, w: 0.38, h: 0.18 });
+  p.drawButtons(btns);
+  // colour chips behind the swatch labels
+  const c = p.ctx, s = p.pxPerM;
+  SWATCHES.forEach((sw, k) => {
+    const col = k % 4, row = Math.floor(k / 4);
+    const x = (0.08 + col * 0.34) * s, y = (0.53 + row * 0.2) * s;
+    c.fillStyle = sw.hex;
+    c.beginPath(); c.roundRect(x, y, 0.32 * s, 0.17 * s, 16); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 3; c.stroke();
+    const light = ['#e8e2d5', '#c8ced4'].includes(sw.hex);
+    c.fillStyle = light ? '#111111' : '#ffffff';
+    c.font = `600 ${Math.round(0.055 * s)}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(sw.name.toLowerCase(), x + 0.16 * s, y + 0.085 * s + 1);
+  });
+  p.texture.needsUpdate = true;
+}
+
 function pressButton(id: string) {
   log('vrpress:' + id);
   if (id.startsWith('snd:')) playClip(selected, id.slice(4) as ClipName);
@@ -486,6 +655,18 @@ function pressButton(id: string) {
   else if (id === 'details') { detailsOn = !detailsOn; refresh(); }
   else if (id === 'ask') { askShown = !askShown; refresh(); drawVrAsk(); }
   else if (id === 'credits') { creditsShown = !creditsShown; drawVrCredits(); }
+  else if (id === 'paint') { if (luxSelected()) { vrPaintOpen = true; refresh(); } }
+  else if (id === 'pback') { vrPaintOpen = false; refresh(); }
+  else if (id === 'pcut') toggleCutaway();
+  else if (id.startsWith('pt:')) {
+    const g = id.slice(3);
+    if (g === 'aimed') { if (vrAimed) setTarget({ kind: 'part', id: vrAimed }); }
+    else setTarget({ kind: 'group', group: g as GroupId });
+    refresh();
+  }
+  else if (id.startsWith('pc:')) { applyPaint(id.slice(3)); refresh(); }
+  else if (id === 'preset') { studio?.reset(target); log('paint-reset:target'); refresh(); }
+  else if (id === 'presetall') { studio?.reset(); log('paint-reset:all'); refresh(); }
 }
 
 // hint panel (guided first visit)
@@ -542,7 +723,7 @@ function isMover(st: PointerState) { return st.ray.userData.handedness === 'left
 
 function panelHit(st: PointerState): { panel: Panel; btn: Btn } | null {
   rayFrom(st);
-  const panels = [vrPanel, vrAsk, vrCredits].filter((p) => p.mesh.visible);
+  const panels = [vrPanel, vrPaint, vrAsk, vrCredits].filter((p) => p.mesh.visible);
   const hit = raycaster.intersectObjects(panels.map((p) => p.mesh), false)[0];
   if (!hit || !hit.uv) return null;
   const panel = panels.find((p) => p.mesh === hit.object)!;
@@ -564,7 +745,18 @@ function onSelectStart(st: PointerState) {
     log('detail:' + d.label);
     return;
   }
-  const carHit = raycaster.intersectObjects(cars.map((c) => c.model), true)[0];
+  const carHits = raycaster.intersectObjects(cars.map((c) => c.model), true).filter((h) => h.object.visible);
+  const carHit = carHits[0];
+  // paint panel open: aiming at the luxury sedan picks the part under the ray
+  if (carHit && vrPaintOpen && luxSelected() && carHit.object.userData.carIndex === LUX) {
+    const ph = carHits.find((h) => h.object.userData.carIndex === LUX && studio!.partFromHit(h)?.paintable);
+    if (ph) {
+      vrAimed = studio!.partFromHit(ph)!.part_id;
+      setTarget({ kind: 'part', id: vrAimed });
+      refresh();
+    }
+    return;
+  }
   if (carHit) selectCar(carHit.object.userData.carIndex);
 }
 function onSelectEnd(st: PointerState) {
@@ -643,8 +835,8 @@ function updatePointers() {
       } else { st.target = null; marker.visible = false; }
     } else if (!isMover(st)) {
       const h = panelHit(st);
-      for (const p of [vrPanel, vrAsk, vrCredits]) p.setHover(h && h.panel === p ? h.btn.id : null);
-      drawVrPanel(); drawVrAsk();
+      for (const p of [vrPanel, vrPaint, vrAsk, vrCredits]) p.setHover(h && h.panel === p ? h.btn.id : null);
+      drawVrPanel(); drawVrPaint(); drawVrAsk();
       if (creditsShown) drawVrCredits();
     }
   }
@@ -740,6 +932,8 @@ boot('ready');
     rig: rig.position.toArray(),
     rigYaw: rig.rotation.y,
     cars: cars.map((c) => ({ id: c.def.id, label: c.def.label, running: c.audio.running, lastClip: c.audio.lastClip, played: [...c.audio.played], tris: c.tris, privateClips: CLIPS.filter((k) => c.audio.hasPrivate(k)), exhaust: c.audio.exhaust.getWorldPosition(new THREE.Vector3()).toArray(), pos: c.root.position.toArray() })),
+    paint: studio ? { open: paintOpen, vrOpen: vrPaintOpen, cutaway: studio.cutaway, target: target.kind === 'part' ? target.id : target.group, colors: studio.getConfig(), aimed: vrAimed } : null,
+    info: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 },
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
     fps,
