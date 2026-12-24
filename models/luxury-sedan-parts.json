@@ -1,0 +1,2188 @@
+{
+ "model": "luxury sedan",
+ "axes": {
+  "up": "+Y",
+  "front": "-Z"
+ },
+ "parts": [
+  {
+   "part_id": "trim_exhaust_tip_left",
+   "label": "Trim exhaust tip left",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_exhaust_tip_right",
+   "label": "Trim exhaust tip right",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "detail_rearview_mirror_glass",
+   "label": "Detail rearview mirror glass",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "int_rearview_mirror_frame",
+   "label": "Int rearview mirror frame",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_rearview_mirror_stalk",
+   "label": "Int rearview mirror stalk",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_cabin_lining_left",
+   "label": "Int cabin lining left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "int_cabin_lining_right",
+   "label": "Int cabin lining right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "int_dashboard_lower",
+   "label": "Int dashboard lower",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_dashboard_upper",
+   "label": "Int dashboard upper",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_door_front_left",
+   "label": "Int door front left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_door_front_right",
+   "label": "Int door front right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_door_rear_left",
+   "label": "Int door rear left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_door_rear_right",
+   "label": "Int door rear right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_floor_left",
+   "label": "Int floor left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_floor_right",
+   "label": "Int floor right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_headliner",
+   "label": "Int headliner",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "int_rear_shelf",
+   "label": "Int rear shelf",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_front_left_back",
+   "label": "Int seat front left back",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_rear_left_back",
+   "label": "Int seat rear left back",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_rear_cushion_left",
+   "label": "Int seat rear cushion left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_rear_cushion_right",
+   "label": "Int seat rear cushion right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "wheel_brake_caliper_front_right",
+   "label": "Wheel brake caliper front right",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "int_center_armrest_left",
+   "label": "Int center armrest left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_center_armrest_right",
+   "label": "Int center armrest right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_overhead_console",
+   "label": "Int overhead console",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_overhead_control",
+   "label": "Int overhead control",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_front_pillar_insert_left",
+   "label": "Int front pillar insert left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_front_pillar_insert_right",
+   "label": "Int front pillar insert right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_left_blade_upper",
+   "label": "Int vent front left blade upper",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_left_blade_lower",
+   "label": "Int vent front left blade lower",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_right_blade_upper",
+   "label": "Int vent front right blade upper",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_right_blade_lower",
+   "label": "Int vent front right blade lower",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_surround_outer_left",
+   "label": "Int vent front surround outer left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_surround_center_left",
+   "label": "Int vent front surround center left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_surround_center_right",
+   "label": "Int vent front surround center right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_front_surround_outer_right",
+   "label": "Int vent front surround outer right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_center_left_blade_upper",
+   "label": "Int vent center left blade upper",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_center_left_blade_lower",
+   "label": "Int vent center left blade lower",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_center_right_blade_upper",
+   "label": "Int vent center right blade upper",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_center_right_blade_lower",
+   "label": "Int vent center right blade lower",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_rear_right_blade_upper",
+   "label": "Int vent rear right blade upper",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_rear_right_blade_lower",
+   "label": "Int vent rear right blade lower",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_rear_right_surround",
+   "label": "Int vent rear right surround",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_rear_left_blade_upper",
+   "label": "Int vent rear left blade upper",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_rear_left_blade_lower",
+   "label": "Int vent rear left blade lower",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_vent_rear_left_surround",
+   "label": "Int vent rear left surround",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_front_extension_left",
+   "label": "Int seat front extension left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_front_extension_right",
+   "label": "Int seat front extension right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_front_cushion_left",
+   "label": "Int seat front cushion left",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_front_cushion_right",
+   "label": "Int seat front cushion right",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_rear_right_back",
+   "label": "Int seat rear right back",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_seat_front_right_back",
+   "label": "Int seat front right back",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_steering_wheel",
+   "label": "Int steering wheel",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "detail_instruments",
+   "label": "Detail instruments",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "int_instrument_surround",
+   "label": "Int instrument surround",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_control_knob_01",
+   "label": "Int control knob 01",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "int_control_knob_02",
+   "label": "Int control knob 02",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "detail_control_face_01",
+   "label": "Detail control face 01",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "detail_control_face_02",
+   "label": "Detail control face 02",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "detail_control_face_03",
+   "label": "Detail control face 03",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "int_control_knob_03",
+   "label": "Int control knob 03",
+   "category": "int",
+   "paintable": true,
+   "cutaway_hidden": false
+  },
+  {
+   "part_id": "detail_wheel_front_left_hardware",
+   "label": "Detail wheel front left hardware",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "detail_wheel_front_right_hardware",
+   "label": "Detail wheel front right hardware",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "detail_cabin_small_insert",
+   "label": "Detail cabin small insert",
+   "category": "detail",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_right_rim_lip",
+   "label": "Wheel front right rim lip",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_right_tire",
+   "label": "Wheel front right tire",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_right_rim_spokes",
+   "label": "Wheel front right rim spokes",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_right_brake_disc",
+   "label": "Wheel front right brake disc",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_brake_caliper_rear_right",
+   "label": "Wheel brake caliper rear right",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_right_rim_lip",
+   "label": "Wheel rear right rim lip",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_right_tire",
+   "label": "Wheel rear right tire",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_right_rim_spokes",
+   "label": "Wheel rear right rim spokes",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_right_brake_disc",
+   "label": "Wheel rear right brake disc",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_brake_caliper_rear_left",
+   "label": "Wheel brake caliper rear left",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_left_rim_lip",
+   "label": "Wheel rear left rim lip",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_left_tire",
+   "label": "Wheel rear left tire",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_left_rim_spokes",
+   "label": "Wheel rear left rim spokes",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_rear_left_brake_disc",
+   "label": "Wheel rear left brake disc",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_brake_caliper_front_left",
+   "label": "Wheel brake caliper front left",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_left_rim_lip",
+   "label": "Wheel front left rim lip",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_left_tire",
+   "label": "Wheel front left tire",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_left_rim_spokes",
+   "label": "Wheel front left rim spokes",
+   "category": "wheel",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "wheel_front_left_brake_disc",
+   "label": "Wheel front left brake disc",
+   "category": "wheel",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_grille_lower",
+   "label": "Trim grille lower",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_window_surround_left",
+   "label": "Trim window surround left",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_window_surround_right",
+   "label": "Trim window surround right",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_window_rear_insert_left",
+   "label": "Ext window rear insert left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_window_rear_insert_right",
+   "label": "Ext window rear insert right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_mirror_mount_left",
+   "label": "Trim mirror mount left",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_mirror_mount_right",
+   "label": "Trim mirror mount right",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_mirror_housing_left",
+   "label": "Ext mirror housing left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_mirror_housing_right",
+   "label": "Ext mirror housing right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_mirror_left",
+   "label": "Glass mirror left",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_mirror_right",
+   "label": "Glass mirror right",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_mirror_indicator_left",
+   "label": "Light mirror indicator left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_mirror_indicator_right",
+   "label": "Light mirror indicator right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_lens_left",
+   "label": "Light headlamp inner lens left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_lens_right",
+   "label": "Light headlamp inner lens right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_ring_left",
+   "label": "Light headlamp inner ring left",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_ring_right",
+   "label": "Light headlamp inner ring right",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_reflector_left",
+   "label": "Light headlamp inner reflector left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_reflector_right",
+   "label": "Light headlamp inner reflector right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_bulb_left",
+   "label": "Light headlamp inner bulb left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_bulb_right",
+   "label": "Light headlamp inner bulb right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_housing_left",
+   "label": "Light headlamp inner housing left",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_inner_housing_right",
+   "label": "Light headlamp inner housing right",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_ring_left",
+   "label": "Light headlamp outer ring left",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_ring_right",
+   "label": "Light headlamp outer ring right",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_lens_left",
+   "label": "Light headlamp outer lens left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_lens_right",
+   "label": "Light headlamp outer lens right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_reflector_left",
+   "label": "Light headlamp outer reflector left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_reflector_right",
+   "label": "Light headlamp outer reflector right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_bulb_left",
+   "label": "Light headlamp outer bulb left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_bulb_right",
+   "label": "Light headlamp outer bulb right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_housing_left",
+   "label": "Light headlamp outer housing left",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_housing_right",
+   "label": "Light headlamp outer housing right",
+   "category": "light",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_lower_insert_left",
+   "label": "Light headlamp outer lower insert left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_lower_insert_right",
+   "label": "Light headlamp outer lower insert right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_strip_left",
+   "label": "Light headlamp outer strip left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_strip_right",
+   "label": "Light headlamp outer strip right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_seal_left",
+   "label": "Light headlamp outer seal left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_headlamp_outer_seal_right",
+   "label": "Light headlamp outer seal right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_grille_main",
+   "label": "Trim grille main",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_grille_frame",
+   "label": "Trim grille frame",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_fender_vent_right",
+   "label": "Ext fender vent right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_fender_vent_left",
+   "label": "Ext fender vent left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_marker_surround_left",
+   "label": "Ext marker surround left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_marker_surround_right",
+   "label": "Ext marker surround right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_a_pillar_left",
+   "label": "Ext a pillar left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_a_pillar_right",
+   "label": "Ext a pillar right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_bumper_front",
+   "label": "Ext bumper front",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_bumper_rear",
+   "label": "Ext bumper rear",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_c_pillar_left",
+   "label": "Ext c pillar left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_c_pillar_right",
+   "label": "Ext c pillar right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_door_front_left",
+   "label": "Ext door front left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_door_front_right",
+   "label": "Ext door front right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_door_rear_left",
+   "label": "Ext door rear left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_door_rear_right",
+   "label": "Ext door rear right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_fender_front_left",
+   "label": "Ext fender front left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_fender_front_right",
+   "label": "Ext fender front right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_hood",
+   "label": "Ext hood",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_quarter_rear_left",
+   "label": "Ext quarter rear left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_quarter_rear_right",
+   "label": "Ext quarter rear right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_roof",
+   "label": "Ext roof",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_roof_rail_left",
+   "label": "Ext roof rail left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_roof_rail_right",
+   "label": "Ext roof rail right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_side_skirt_left",
+   "label": "Ext side skirt left",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_side_skirt_right",
+   "label": "Ext side skirt right",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_trunk_lid",
+   "label": "Ext trunk lid",
+   "category": "ext",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "ext_underbody",
+   "label": "Ext underbody",
+   "category": "ext",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_quarter_pillar_left",
+   "label": "Trim quarter pillar left",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_quarter_pillar_right",
+   "label": "Trim quarter pillar right",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_b_pillar_left",
+   "label": "Trim b pillar left",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "trim_b_pillar_right",
+   "label": "Trim b pillar right",
+   "category": "trim",
+   "paintable": true,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_front_marker_left",
+   "label": "Light front marker left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_front_marker_right",
+   "label": "Light front marker right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_rear_windshield",
+   "label": "Glass rear windshield",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_front_left",
+   "label": "Glass front left",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_front_right",
+   "label": "Glass front right",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_rear_left",
+   "label": "Glass rear left",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_rear_right",
+   "label": "Glass rear right",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_windshield",
+   "label": "Glass windshield",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_quarter_left",
+   "label": "Glass quarter left",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "glass_quarter_right",
+   "label": "Glass quarter right",
+   "category": "glass",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_tail_left",
+   "label": "Light tail left",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  },
+  {
+   "part_id": "light_tail_right",
+   "label": "Light tail right",
+   "category": "light",
+   "paintable": false,
+   "cutaway_hidden": true
+  }
+ ],
+ "batches": [
+  {
+   "node": "batch_00",
+   "ranges": [
+    {
+     "part_id": "detail_cabin_small_insert",
+     "start": 0,
+     "count": 2736
+    },
+    {
+     "part_id": "detail_instruments",
+     "start": 2736,
+     "count": 1668
+    },
+    {
+     "part_id": "detail_wheel_front_left_hardware",
+     "start": 4404,
+     "count": 60
+    },
+    {
+     "part_id": "detail_wheel_front_right_hardware",
+     "start": 4464,
+     "count": 60
+    },
+    {
+     "part_id": "light_headlamp_inner_bulb_left",
+     "start": 4524,
+     "count": 2880
+    },
+    {
+     "part_id": "light_headlamp_inner_bulb_right",
+     "start": 7404,
+     "count": 2880
+    }
+   ]
+  },
+  {
+   "node": "batch_01",
+   "ranges": [
+    {
+     "part_id": "detail_control_face_01",
+     "start": 0,
+     "count": 324
+    },
+    {
+     "part_id": "detail_control_face_02",
+     "start": 324,
+     "count": 324
+    },
+    {
+     "part_id": "detail_control_face_03",
+     "start": 648,
+     "count": 324
+    }
+   ]
+  },
+  {
+   "node": "batch_02",
+   "ranges": [
+    {
+     "part_id": "detail_rearview_mirror_glass",
+     "start": 0,
+     "count": 1200
+    },
+    {
+     "part_id": "glass_mirror_left",
+     "start": 1200,
+     "count": 591
+    },
+    {
+     "part_id": "glass_mirror_right",
+     "start": 1791,
+     "count": 591
+    }
+   ]
+  },
+  {
+   "node": "batch_03",
+   "ranges": [
+    {
+     "part_id": "ext_a_pillar_left",
+     "start": 0,
+     "count": 4983
+    },
+    {
+     "part_id": "ext_a_pillar_right",
+     "start": 4983,
+     "count": 5001
+    },
+    {
+     "part_id": "ext_bumper_front",
+     "start": 9984,
+     "count": 61905
+    },
+    {
+     "part_id": "ext_bumper_rear",
+     "start": 71889,
+     "count": 25269
+    },
+    {
+     "part_id": "ext_c_pillar_left",
+     "start": 97158,
+     "count": 12489
+    },
+    {
+     "part_id": "ext_c_pillar_right",
+     "start": 109647,
+     "count": 12501
+    },
+    {
+     "part_id": "ext_door_front_left",
+     "start": 122148,
+     "count": 3372
+    },
+    {
+     "part_id": "ext_door_front_right",
+     "start": 125520,
+     "count": 3378
+    },
+    {
+     "part_id": "ext_door_rear_left",
+     "start": 128898,
+     "count": 6114
+    },
+    {
+     "part_id": "ext_door_rear_right",
+     "start": 135012,
+     "count": 6105
+    },
+    {
+     "part_id": "ext_fender_front_left",
+     "start": 141117,
+     "count": 18375
+    },
+    {
+     "part_id": "ext_fender_front_right",
+     "start": 159492,
+     "count": 18264
+    },
+    {
+     "part_id": "ext_fender_vent_left",
+     "start": 177756,
+     "count": 7830
+    },
+    {
+     "part_id": "ext_fender_vent_right",
+     "start": 185586,
+     "count": 7821
+    },
+    {
+     "part_id": "ext_hood",
+     "start": 193407,
+     "count": 16614
+    },
+    {
+     "part_id": "ext_marker_surround_left",
+     "start": 210021,
+     "count": 1536
+    },
+    {
+     "part_id": "ext_marker_surround_right",
+     "start": 211557,
+     "count": 1536
+    },
+    {
+     "part_id": "ext_quarter_rear_left",
+     "start": 213093,
+     "count": 12813
+    },
+    {
+     "part_id": "ext_quarter_rear_right",
+     "start": 225906,
+     "count": 12795
+    },
+    {
+     "part_id": "ext_roof",
+     "start": 238701,
+     "count": 6753
+    },
+    {
+     "part_id": "ext_roof_rail_left",
+     "start": 245454,
+     "count": 7551
+    },
+    {
+     "part_id": "ext_roof_rail_right",
+     "start": 253005,
+     "count": 7575
+    },
+    {
+     "part_id": "ext_side_skirt_left",
+     "start": 260580,
+     "count": 2145
+    },
+    {
+     "part_id": "ext_side_skirt_right",
+     "start": 262725,
+     "count": 2136
+    },
+    {
+     "part_id": "ext_trunk_lid",
+     "start": 264861,
+     "count": 17454
+    },
+    {
+     "part_id": "ext_window_rear_insert_left",
+     "start": 282315,
+     "count": 2496
+    },
+    {
+     "part_id": "ext_window_rear_insert_right",
+     "start": 284811,
+     "count": 2496
+    }
+   ]
+  },
+  {
+   "node": "batch_04",
+   "ranges": [
+    {
+     "part_id": "ext_mirror_housing_left",
+     "start": 0,
+     "count": 8172
+    },
+    {
+     "part_id": "ext_mirror_housing_right",
+     "start": 8172,
+     "count": 8208
+    }
+   ]
+  },
+  {
+   "node": "batch_05",
+   "ranges": [
+    {
+     "part_id": "ext_underbody",
+     "start": 0,
+     "count": 30219
+    }
+   ]
+  },
+  {
+   "node": "batch_06",
+   "ranges": [
+    {
+     "part_id": "glass_front_left",
+     "start": 0,
+     "count": 2724
+    },
+    {
+     "part_id": "glass_front_right",
+     "start": 2724,
+     "count": 2721
+    },
+    {
+     "part_id": "glass_quarter_left",
+     "start": 5445,
+     "count": 1932
+    },
+    {
+     "part_id": "glass_quarter_right",
+     "start": 7377,
+     "count": 1929
+    },
+    {
+     "part_id": "glass_rear_left",
+     "start": 9306,
+     "count": 2253
+    },
+    {
+     "part_id": "glass_rear_right",
+     "start": 11559,
+     "count": 2253
+    },
+    {
+     "part_id": "glass_rear_windshield",
+     "start": 13812,
+     "count": 5865
+    },
+    {
+     "part_id": "glass_windshield",
+     "start": 19677,
+     "count": 2124
+    }
+   ]
+  },
+  {
+   "node": "batch_07",
+   "ranges": [
+    {
+     "part_id": "int_cabin_lining_left",
+     "start": 0,
+     "count": 3147
+    },
+    {
+     "part_id": "int_cabin_lining_right",
+     "start": 3147,
+     "count": 3081
+    },
+    {
+     "part_id": "int_headliner",
+     "start": 6228,
+     "count": 2238
+    }
+   ]
+  },
+  {
+   "node": "batch_08",
+   "ranges": [
+    {
+     "part_id": "int_center_armrest_left",
+     "start": 0,
+     "count": 2664
+    },
+    {
+     "part_id": "int_center_armrest_right",
+     "start": 2664,
+     "count": 2664
+    },
+    {
+     "part_id": "int_dashboard_lower",
+     "start": 5328,
+     "count": 3036
+    },
+    {
+     "part_id": "int_dashboard_upper",
+     "start": 8364,
+     "count": 7740
+    },
+    {
+     "part_id": "int_door_front_left",
+     "start": 16104,
+     "count": 1449
+    },
+    {
+     "part_id": "int_door_front_right",
+     "start": 17553,
+     "count": 1416
+    },
+    {
+     "part_id": "int_door_rear_left",
+     "start": 18969,
+     "count": 2463
+    },
+    {
+     "part_id": "int_door_rear_right",
+     "start": 21432,
+     "count": 2499
+    },
+    {
+     "part_id": "int_floor_left",
+     "start": 23931,
+     "count": 1884
+    },
+    {
+     "part_id": "int_floor_right",
+     "start": 25815,
+     "count": 2067
+    },
+    {
+     "part_id": "int_rear_shelf",
+     "start": 27882,
+     "count": 2757
+    },
+    {
+     "part_id": "int_seat_front_cushion_left",
+     "start": 30639,
+     "count": 5130
+    },
+    {
+     "part_id": "int_seat_front_cushion_right",
+     "start": 35769,
+     "count": 5088
+    },
+    {
+     "part_id": "int_seat_front_extension_left",
+     "start": 40857,
+     "count": 3456
+    },
+    {
+     "part_id": "int_seat_front_extension_right",
+     "start": 44313,
+     "count": 3456
+    },
+    {
+     "part_id": "int_seat_front_left_back",
+     "start": 47769,
+     "count": 7236
+    },
+    {
+     "part_id": "int_seat_front_right_back",
+     "start": 55005,
+     "count": 7362
+    },
+    {
+     "part_id": "int_seat_rear_cushion_left",
+     "start": 62367,
+     "count": 6516
+    },
+    {
+     "part_id": "int_seat_rear_cushion_right",
+     "start": 68883,
+     "count": 6570
+    },
+    {
+     "part_id": "int_seat_rear_left_back",
+     "start": 75453,
+     "count": 5682
+    },
+    {
+     "part_id": "int_seat_rear_right_back",
+     "start": 81135,
+     "count": 5640
+    }
+   ]
+  },
+  {
+   "node": "batch_09",
+   "ranges": [
+    {
+     "part_id": "int_control_knob_01",
+     "start": 0,
+     "count": 2520
+    },
+    {
+     "part_id": "int_control_knob_02",
+     "start": 2520,
+     "count": 2520
+    },
+    {
+     "part_id": "int_control_knob_03",
+     "start": 5040,
+     "count": 2520
+    },
+    {
+     "part_id": "int_rearview_mirror_frame",
+     "start": 7560,
+     "count": 2052
+    },
+    {
+     "part_id": "int_vent_front_surround_center_left",
+     "start": 9612,
+     "count": 2520
+    },
+    {
+     "part_id": "int_vent_front_surround_center_right",
+     "start": 12132,
+     "count": 2520
+    },
+    {
+     "part_id": "int_vent_front_surround_outer_left",
+     "start": 14652,
+     "count": 2520
+    },
+    {
+     "part_id": "int_vent_front_surround_outer_right",
+     "start": 17172,
+     "count": 2520
+    },
+    {
+     "part_id": "int_vent_rear_left_surround",
+     "start": 19692,
+     "count": 2520
+    },
+    {
+     "part_id": "int_vent_rear_right_surround",
+     "start": 22212,
+     "count": 2520
+    }
+   ]
+  },
+  {
+   "node": "batch_10",
+   "ranges": [
+    {
+     "part_id": "int_front_pillar_insert_left",
+     "start": 0,
+     "count": 780
+    },
+    {
+     "part_id": "int_front_pillar_insert_right",
+     "start": 780,
+     "count": 780
+    }
+   ]
+  },
+  {
+   "node": "batch_11",
+   "ranges": [
+    {
+     "part_id": "int_instrument_surround",
+     "start": 0,
+     "count": 4791
+    }
+   ]
+  },
+  {
+   "node": "batch_12",
+   "ranges": [
+    {
+     "part_id": "int_overhead_console",
+     "start": 0,
+     "count": 1338
+    }
+   ]
+  },
+  {
+   "node": "batch_13",
+   "ranges": [
+    {
+     "part_id": "int_overhead_control",
+     "start": 0,
+     "count": 384
+    }
+   ]
+  },
+  {
+   "node": "batch_14",
+   "ranges": [
+    {
+     "part_id": "int_rearview_mirror_stalk",
+     "start": 0,
+     "count": 624
+    }
+   ]
+  },
+  {
+   "node": "batch_15",
+   "ranges": [
+    {
+     "part_id": "int_steering_wheel",
+     "start": 0,
+     "count": 11574
+    }
+   ]
+  },
+  {
+   "node": "batch_16",
+   "ranges": [
+    {
+     "part_id": "int_vent_center_left_blade_lower",
+     "start": 0,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_center_left_blade_upper",
+     "start": 132,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_center_right_blade_lower",
+     "start": 264,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_center_right_blade_upper",
+     "start": 396,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_front_left_blade_lower",
+     "start": 528,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_front_left_blade_upper",
+     "start": 660,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_front_right_blade_lower",
+     "start": 792,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_front_right_blade_upper",
+     "start": 924,
+     "count": 132
+    }
+   ]
+  },
+  {
+   "node": "batch_17",
+   "ranges": [
+    {
+     "part_id": "int_vent_rear_left_blade_lower",
+     "start": 0,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_rear_left_blade_upper",
+     "start": 132,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_rear_right_blade_lower",
+     "start": 264,
+     "count": 132
+    },
+    {
+     "part_id": "int_vent_rear_right_blade_upper",
+     "start": 396,
+     "count": 132
+    }
+   ]
+  },
+  {
+   "node": "batch_18",
+   "ranges": [
+    {
+     "part_id": "light_front_marker_left",
+     "start": 0,
+     "count": 2880
+    },
+    {
+     "part_id": "light_front_marker_right",
+     "start": 2880,
+     "count": 2880
+    }
+   ]
+  },
+  {
+   "node": "batch_19",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_inner_housing_left",
+     "start": 0,
+     "count": 906
+    },
+    {
+     "part_id": "light_headlamp_inner_housing_right",
+     "start": 906,
+     "count": 906
+    },
+    {
+     "part_id": "light_headlamp_outer_housing_left",
+     "start": 1812,
+     "count": 993
+    },
+    {
+     "part_id": "light_headlamp_outer_housing_right",
+     "start": 2805,
+     "count": 993
+    }
+   ]
+  },
+  {
+   "node": "batch_20",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_inner_lens_left",
+     "start": 0,
+     "count": 396
+    },
+    {
+     "part_id": "light_headlamp_inner_lens_right",
+     "start": 396,
+     "count": 396
+    },
+    {
+     "part_id": "light_headlamp_outer_lens_left",
+     "start": 792,
+     "count": 432
+    },
+    {
+     "part_id": "light_headlamp_outer_lens_right",
+     "start": 1224,
+     "count": 432
+    }
+   ]
+  },
+  {
+   "node": "batch_21",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_inner_reflector_left",
+     "start": 0,
+     "count": 1680
+    },
+    {
+     "part_id": "light_headlamp_inner_reflector_right",
+     "start": 1680,
+     "count": 1680
+    },
+    {
+     "part_id": "light_headlamp_outer_reflector_left",
+     "start": 3360,
+     "count": 1680
+    },
+    {
+     "part_id": "light_headlamp_outer_reflector_right",
+     "start": 5040,
+     "count": 1680
+    }
+   ]
+  },
+  {
+   "node": "batch_22",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_inner_ring_left",
+     "start": 0,
+     "count": 1680
+    },
+    {
+     "part_id": "light_headlamp_inner_ring_right",
+     "start": 1680,
+     "count": 1680
+    },
+    {
+     "part_id": "light_headlamp_outer_ring_left",
+     "start": 3360,
+     "count": 1680
+    },
+    {
+     "part_id": "light_headlamp_outer_ring_right",
+     "start": 5040,
+     "count": 1680
+    }
+   ]
+  },
+  {
+   "node": "batch_23",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_outer_bulb_left",
+     "start": 0,
+     "count": 2880
+    },
+    {
+     "part_id": "light_headlamp_outer_bulb_right",
+     "start": 2880,
+     "count": 2880
+    }
+   ]
+  },
+  {
+   "node": "batch_24",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_outer_lower_insert_left",
+     "start": 0,
+     "count": 561
+    },
+    {
+     "part_id": "light_headlamp_outer_lower_insert_right",
+     "start": 561,
+     "count": 561
+    }
+   ]
+  },
+  {
+   "node": "batch_25",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_outer_seal_left",
+     "start": 0,
+     "count": 768
+    },
+    {
+     "part_id": "light_headlamp_outer_seal_right",
+     "start": 768,
+     "count": 768
+    }
+   ]
+  },
+  {
+   "node": "batch_26",
+   "ranges": [
+    {
+     "part_id": "light_headlamp_outer_strip_left",
+     "start": 0,
+     "count": 5760
+    },
+    {
+     "part_id": "light_headlamp_outer_strip_right",
+     "start": 5760,
+     "count": 2880
+    }
+   ]
+  },
+  {
+   "node": "batch_27",
+   "ranges": [
+    {
+     "part_id": "light_mirror_indicator_left",
+     "start": 0,
+     "count": 624
+    },
+    {
+     "part_id": "light_mirror_indicator_right",
+     "start": 624,
+     "count": 624
+    },
+    {
+     "part_id": "trim_grille_frame",
+     "start": 1248,
+     "count": 1722
+    }
+   ]
+  },
+  {
+   "node": "batch_28",
+   "ranges": [
+    {
+     "part_id": "light_tail_left",
+     "start": 0,
+     "count": 2922
+    },
+    {
+     "part_id": "light_tail_right",
+     "start": 2922,
+     "count": 2919
+    },
+    {
+     "part_id": "wheel_brake_caliper_front_left",
+     "start": 5841,
+     "count": 3654
+    },
+    {
+     "part_id": "wheel_brake_caliper_front_right",
+     "start": 9495,
+     "count": 3654
+    },
+    {
+     "part_id": "wheel_brake_caliper_rear_left",
+     "start": 13149,
+     "count": 3702
+    },
+    {
+     "part_id": "wheel_brake_caliper_rear_right",
+     "start": 16851,
+     "count": 3654
+    }
+   ]
+  },
+  {
+   "node": "batch_29",
+   "ranges": [
+    {
+     "part_id": "trim_b_pillar_left",
+     "start": 0,
+     "count": 3741
+    },
+    {
+     "part_id": "trim_b_pillar_right",
+     "start": 3741,
+     "count": 3744
+    },
+    {
+     "part_id": "trim_quarter_pillar_left",
+     "start": 7485,
+     "count": 3840
+    },
+    {
+     "part_id": "trim_quarter_pillar_right",
+     "start": 11325,
+     "count": 3837
+    }
+   ]
+  },
+  {
+   "node": "batch_30",
+   "ranges": [
+    {
+     "part_id": "trim_exhaust_tip_left",
+     "start": 0,
+     "count": 936
+    },
+    {
+     "part_id": "trim_exhaust_tip_right",
+     "start": 936,
+     "count": 936
+    },
+    {
+     "part_id": "trim_window_surround_left",
+     "start": 1872,
+     "count": 7473
+    },
+    {
+     "part_id": "trim_window_surround_right",
+     "start": 9345,
+     "count": 7473
+    }
+   ]
+  },
+  {
+   "node": "batch_31",
+   "ranges": [
+    {
+     "part_id": "trim_grille_lower",
+     "start": 0,
+     "count": 14724
+    },
+    {
+     "part_id": "trim_grille_main",
+     "start": 14724,
+     "count": 115347
+    }
+   ]
+  },
+  {
+   "node": "batch_32",
+   "ranges": [
+    {
+     "part_id": "trim_mirror_mount_left",
+     "start": 0,
+     "count": 1317
+    },
+    {
+     "part_id": "trim_mirror_mount_right",
+     "start": 1317,
+     "count": 1317
+    }
+   ]
+  },
+  {
+   "node": "batch_33",
+   "ranges": [
+    {
+     "part_id": "wheel_front_left_brake_disc",
+     "start": 0,
+     "count": 1482
+    },
+    {
+     "part_id": "wheel_front_right_brake_disc",
+     "start": 1482,
+     "count": 1482
+    },
+    {
+     "part_id": "wheel_rear_left_brake_disc",
+     "start": 2964,
+     "count": 1482
+    },
+    {
+     "part_id": "wheel_rear_right_brake_disc",
+     "start": 4446,
+     "count": 1482
+    }
+   ]
+  },
+  {
+   "node": "batch_34",
+   "ranges": [
+    {
+     "part_id": "wheel_front_left_rim_lip",
+     "start": 0,
+     "count": 1755
+    },
+    {
+     "part_id": "wheel_front_right_rim_lip",
+     "start": 1755,
+     "count": 1755
+    },
+    {
+     "part_id": "wheel_rear_left_rim_lip",
+     "start": 3510,
+     "count": 1752
+    },
+    {
+     "part_id": "wheel_rear_right_rim_lip",
+     "start": 5262,
+     "count": 1755
+    }
+   ]
+  },
+  {
+   "node": "batch_35",
+   "ranges": [
+    {
+     "part_id": "wheel_front_left_rim_spokes",
+     "start": 0,
+     "count": 12885
+    },
+    {
+     "part_id": "wheel_front_right_rim_spokes",
+     "start": 12885,
+     "count": 12837
+    },
+    {
+     "part_id": "wheel_rear_left_rim_spokes",
+     "start": 25722,
+     "count": 12945
+    },
+    {
+     "part_id": "wheel_rear_right_rim_spokes",
+     "start": 38667,
+     "count": 12933
+    }
+   ]
+  },
+  {
+   "node": "batch_36",
+   "ranges": [
+    {
+     "part_id": "wheel_front_left_tire",
+     "start": 0,
+     "count": 13146
+    },
+    {
+     "part_id": "wheel_front_right_tire",
+     "start": 13146,
+     "count": 13134
+    },
+    {
+     "part_id": "wheel_rear_left_tire",
+     "start": 26280,
+     "count": 13134
+    },
+    {
+     "part_id": "wheel_rear_right_tire",
+     "start": 39414,
+     "count": 13140
+    }
+   ]
+  }
+ ]
+}

@@ -86,8 +86,8 @@
     }, 15000);
   })();
   </script>
-  <script type="module" crossorigin src="/car-showroom/assets/index-B8PasjXZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/car-showroom/assets/index-gJcFo7ll.css">
+  <script type="module" crossorigin src="/car-showroom/assets/index-B5u_1pFK.js"></script>
+  <link rel="stylesheet" crossorigin href="/car-showroom/assets/index-CuJAD162.css">
 </head>
 <body>
   <canvas id="scene" aria-label="3D car showroom"></canvas>
@@ -105,12 +105,46 @@
     <div id="sounds" class="sounds" aria-label="Car sounds"></div>
     <div class="actions">
       <button id="details-btn" type="button">details</button>
+      <button id="paint-btn" type="button">paint</button>
       <button id="ask-btn" type="button" class="accent">Ask about this car</button>
       <button id="credits-btn" type="button">credits</button>
       <button id="own-btn" type="button">use my own recordings</button>
     </div>
     <p class="tip">drag to spin · pinch to zoom · tap a car to choose it · in VR: walk, or left stick to teleport</p>
   </div>
+
+
+  <aside id="paint" class="paint" hidden aria-label="Paint studio">
+    <div class="paint-head"><b>paint · luxury sedan</b><button id="paint-close" type="button" aria-label="Close paint">close</button></div>
+    <div class="paint-row">
+      <button id="cutaway-btn" type="button">interior cutaway</button>
+    </div>
+    <div class="paint-label">paint target</div>
+    <div id="paint-groups" class="paint-groups">
+      <button type="button" data-group="exterior">all exterior paint</button>
+      <button type="button" data-group="seats">all seats</button>
+      <button type="button" data-group="rims">all rims</button>
+      <button type="button" data-group="calipers">brake calipers</button>
+    </div>
+    <div class="paint-row">
+      <select id="paint-category" aria-label="Part category">
+        <option value="paintable">paintable</option>
+        <option value="ext">exterior</option>
+        <option value="int">interior</option>
+        <option value="wheel">wheels</option>
+        <option value="trim">trim</option>
+      </select>
+      <select id="paint-part" aria-label="Part"></select>
+    </div>
+    <p id="paint-target" class="paint-target" aria-live="polite"></p>
+    <div class="paint-label">colour <span class="paint-hint">or tap a paintable part on the car</span></div>
+    <div id="paint-swatches" class="paint-swatches"></div>
+    <div class="paint-row">
+      <label class="paint-custom">custom <input id="paint-custom" type="color" value="#183d31" /></label>
+      <button id="paint-reset-part" type="button">reset part</button>
+      <button id="paint-reset-all" type="button">reset all</button>
+    </div>
+  </aside>
 
   <div id="detail-card" class="detail-card" hidden></div>
 
