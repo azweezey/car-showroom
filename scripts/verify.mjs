@@ -238,6 +238,79 @@ try {
   check('paint: no console errors on phone viewport', pherrors.length === 0, pherrors.join(' | '));
   await phctx.close();
 
+  // Paint studio + interior cutaway (classic sports car)
+  const cctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const cerrors = [];
+  const cp = await cctx.newPage(); watch(cp, cerrors);
+  const creqs = [];
+  cp.on('request', (r) => creqs.push(r.url()));
+  await cp.goto(url, { waitUntil: 'load' });
+  await cp.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 });
+  await cp.waitForTimeout(1200);
+  const CP = async () => (await state(cp)).paint;
+  check('classic paint: parts manifest shipped', creqs.some((u) => u.endsWith('/models/classic-sports-parts.json')));
+  const cmanifest = await cp.evaluate(async () => (await fetch(new URL('models/classic-sports-parts.json', location.href))).text());
+  check('classic paint: shipped parts manifest has no brand names', !/porsche|911|turbo|carrera|bentley|ferrari|930/i.test(cmanifest));
+  const cglb = await cp.evaluate(async () => { const b = new Uint8Array(await (await fetch(new URL('models/classic-sports.glb', location.href))).arrayBuffer()); const len = new DataView(b.buffer).getUint32(12, true); return new TextDecoder().decode(b.slice(20, 20 + len)); });
+  const cglbWords = cglb.replace(/"byteOffset":\d+/g, '').replace(/"byteLength":\d+/g, '');
+  check('classic paint: shipped classic GLB metadata has no brand names', !/porsche|911|turbo|carrera|bentley|ferrari|930/i.test(cglbWords) && /batch_/.test(cglb));
+  await cp.click('#car-tabs button[data-i="0"]'); await cp.waitForTimeout(400);
+  check('classic paint: paint button enabled for the classic sports car', !(await cp.isDisabled('#paint-btn')));
+  await cp.click('#paint-btn'); await cp.waitForTimeout(200);
+  check('classic paint: panel opens with the classic title', (await cp.isVisible('#paint')) && (await cp.textContent('#paint .paint-head b')).trim() === 'paint · classic sports car');
+  const cgroups = await cp.$$eval('#paint-groups button', (bs) => bs.map((b) => b.dataset.group));
+  check('classic paint: groups are exterior, seats, rims, trim (no separate calipers on this model)', JSON.stringify(cgroups) === JSON.stringify(['exterior', 'seats', 'rims', 'trim']), cgroups.join(','));
+  await cp.click('#paint-groups button[data-group="exterior"]');
+  await cp.click('#paint-swatches button[data-hex="#842b3b"]'); await cp.waitForTimeout(200);
+  let cs = await CP();
+  const cext = Object.keys(cs.colors).filter((k) => k.startsWith('ext_'));
+  check('classic paint: "all exterior paint" + swatch recolours every exterior paint zone', cext.length >= 10 && cext.every((k) => cs.colors[k] === '#842b3b'), `${cext.length} zones`);
+  await cp.click('#paint-groups button[data-group="rims"]');
+  await cp.click('#paint-swatches button[data-hex="#c8ced4"]');
+  await cp.click('#paint-groups button[data-group="trim"]');
+  await cp.click('#paint-swatches button[data-hex="#e8e2d5"]');
+  cs = await CP();
+  check('classic paint: rims and trim groups recolour', Object.keys(cs.colors).filter((k) => k.endsWith('_rim')).length === 4 && Object.keys(cs.colors).filter((k) => /^trim_(bumper|side)/.test(k)).length === 4);
+  await cp.selectOption('#paint-category', 'ext');
+  await cp.selectOption('#paint-part', 'ext_hood');
+  await cp.$eval('#paint-custom', (el) => { el.value = '#183d31'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  cs = await CP();
+  check('classic paint: individual part from the list + custom colour', cs.target === 'ext_hood' && cs.colors.ext_hood === '#183d31');
+  await cp.click('#paint-reset-part'); cs = await CP();
+  check('classic paint: reset part restores only that part', !cs.colors.ext_hood && cs.colors.ext_body === '#842b3b' && Object.keys(cs.colors).length > 0);
+  // tap a paintable surface on the car to select it
+  await cp.mouse.click(470, 470); await cp.waitForTimeout(200);
+  cs = await CP();
+  check('classic paint: tapping a paintable part on the car selects it', cs.target.startsWith('ext_') || cs.target.startsWith('trim_') || cs.target.startsWith('wheel_'), cs.target);
+  if (shots) { await cp.waitForTimeout(500); await cp.screenshot({ path: path.join(proofDir, 'classic-paint-exterior.png') }); }
+  await cp.click('#cutaway-btn'); await cp.waitForTimeout(300);
+  check('classic paint: interior cutaway turns on', (await CP()).cutaway === true);
+  await cp.click('#paint-groups button[data-group="seats"]');
+  await cp.click('#paint-swatches button[data-hex="#a3693f"]');
+  cs = await CP();
+  check('classic paint: "all seats" recolours the seat backs', Object.keys(cs.colors).filter((k) => k.startsWith('int_seat_')).length === 2);
+  if (shots) { await cp.waitForTimeout(500); await cp.screenshot({ path: path.join(proofDir, 'classic-paint-interior.png') }); }
+  // switch to the luxury sedan: classic cutaway off, panel closed, luxury keeps its own colours
+  await cp.click('#car-tabs button[data-i="1"]'); await cp.waitForTimeout(300);
+  cs = await CP();
+  const classicStudio = cs.studios.find((x) => x && x.car === 'classic');
+  check('classic paint: switching cars turns the classic cutaway off and closes the panel', classicStudio.cutaway === false && cs.open === false && (await cp.isHidden('#paint')));
+  await cp.click('#paint-btn'); await cp.waitForTimeout(200);
+  const lgroups = await cp.$$eval('#paint-groups button', (bs) => bs.map((b) => b.dataset.group));
+  check('classic paint: luxury sedan panel shows its own title and calipers group', (await cp.textContent('#paint .paint-head b')).trim() === 'paint · luxury sedan' && lgroups.includes('calipers'));
+  await cp.click('#car-tabs button[data-i="0"]'); await cp.waitForTimeout(300);
+  await cp.click('#paint-btn');
+  cs = await CP();
+  check('classic paint: colours stay while switching cars and back', Object.keys(cs.colors).length > 0 && cs.car === 'classic');
+  await cp.click('#paint-reset-all'); cs = await CP();
+  check('classic paint: reset all restores every original colour', Object.keys(cs.colors).length === 0);
+  await cp.click('#car-tabs button[data-i="2"]'); await cp.waitForTimeout(300);
+  check('classic paint: paint stays off for the plain sedan', await cp.isDisabled('#paint-btn'));
+  const cst = await state(cp);
+  check('classic paint: draw calls stay under 150', cst.drawCalls < 150, `drawCalls=${cst.drawCalls}, triangles=${cst.triangles}`);
+  check('classic paint: no console or page errors', cerrors.length === 0, cerrors.join(' | '));
+  await cctx.close();
+
   const pctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
   const perrors = [];
   const pp = await pctx.newPage(); watch(pp, perrors);

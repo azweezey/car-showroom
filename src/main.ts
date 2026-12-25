@@ -160,17 +160,24 @@ for (let i = 0; i < CARS.length; i++) {
   cars.push({ def, root, model, audio, dots, runLight, label, tris });
 }
 
-// ---------- paint studio (luxury sedan only) ----------
+// ---------- paint studio (one per customizable car: classic sports car + luxury sedan) ----------
 const LUX = CARS.findIndex((d) => d.id === 'luxury');
+const PAINT_MANIFESTS: Record<string, string> = { classic: 'models/classic-sports-parts.json', luxury: 'models/luxury-sedan-parts.json' };
+const studios: (PaintStudio | null)[] = CARS.map(() => null);
 let studio: PaintStudio | null = null;
 let paintOpen = false;
 let target: Target = { kind: 'group', group: 'exterior' };
 let vrPaintOpen = false;
-try {
-  const manifest = await loadManifest(BASE + 'models/luxury-sedan-parts.json');
-  studio = new PaintStudio(cars[LUX].model, manifest);
-} catch (e) { console.warn('paint studio unavailable', e); }
-const luxSelected = () => selected === LUX && !!studio;
+for (let i = 0; i < CARS.length; i++) {
+  const file = PAINT_MANIFESTS[CARS[i].id];
+  if (!file) continue;
+  try {
+    studios[i] = new PaintStudio(cars[i].model, await loadManifest(BASE + file));
+  } catch (e) { console.warn('paint studio unavailable for ' + CARS[i].id, e); }
+}
+studio = studios[LUX];
+const luxSelected = () => !!studios[selected];
+const syncStudio = () => { studio = studios[selected]; };
 
 function drawLabel(i: number) {
   const c = cars[i];
@@ -194,11 +201,14 @@ function selectCar(i: number) {
   if (cars[selected].audio.running) cars[selected].audio.play('shutoff');
   selected = i;
   log('select:' + cars[i].def.id);
-  if (i !== LUX) {
-    if (studio?.cutaway) studio.setCutaway(false);
-    paintOpen = false;
-    vrPaintOpen = false;
-  }
+  // leaving a car: its cutaway goes off; the paint panel closes (colours stay on that car)
+  for (const st of studios) if (st?.cutaway) st.setCutaway(false);
+  paintOpen = false;
+  vrPaintOpen = false;
+  vrAimed = null;
+  target = { kind: 'group', group: 'exterior' };
+  syncStudio();
+  buildGroupButtons();
   if (!renderer.xr.isPresenting) focusPhoneCamera(true);
   refresh();
 }
@@ -350,6 +360,23 @@ SWATCHES.forEach((sw) => {
   b.addEventListener('click', () => applyPaint(sw.hex));
   swatchBox.appendChild(b);
 });
+
+// group buttons follow the selected car (the classic sports car has no separate calipers, so its 4th group is trim)
+function buildGroupButtons() {
+  const box = $('paint-groups');
+  box.innerHTML = '';
+  if (!studio) return;
+  for (const g of studio.groups) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.group = g.id;
+    b.textContent = g.label;
+    box.appendChild(b);
+  }
+  const title = 'paint · ' + cars[selected].def.label;
+  (document.querySelector('#paint .paint-head b') as HTMLElement).textContent = title;
+}
+buildGroupButtons();
 
 function applyPaint(hex: string) {
   if (!studio || !luxSelected()) return;
@@ -527,9 +554,9 @@ function endPointer(e: PointerEvent) {
   detailCard.hidden = true;
   const hits = raycaster.intersectObjects(cars.map((c) => c.model), true).filter((h) => h.object.visible);
   const hit = hits[0];
-  if (hit && paintOpen && luxSelected() && hit.object.userData.carIndex === LUX) {
+  if (hit && paintOpen && luxSelected() && hit.object.userData.carIndex === selected) {
     // first paintable surface under the tap (skip glass and other protected bits in front of it)
-    const ph = hits.find((h) => h.object.userData.carIndex === LUX && studio!.partFromHit(h)?.paintable);
+    const ph = hits.find((h) => h.object.userData.carIndex === selected && studio!.partFromHit(h)?.paintable);
     if (ph) {
       const part = studio!.partFromHit(ph)!;
       catSel.value = 'paintable';
@@ -607,18 +634,18 @@ let vrAimed: string | null = null;   // last part picked with the right-hand ray
 
 function drawVrPaint() {
   const p = vrPaint;
-  const pos = cars[LUX].root.position;
+  const pos = cars[selected].root.position;
   p.mesh.position.set(pos.x + 2.55, 1.35, pos.z + 1.3);
   p.mesh.rotation.set(0, -0.55, 0);
   if (!studio) return;
   p.clear();
-  p.text({ text: 'paint · luxury sedan', x: 0.08, y: 0.1, size: 0.09, bold: true });
+  p.text({ text: 'paint · ' + cars[selected].def.label, x: 0.08, y: 0.1, size: 0.09, bold: true });
   const aimed = target.kind === 'part' ? studio.targetLabel(target) : '';
   p.text({ text: 'target: ' + studio.targetLabel(target), x: 0.08, y: 0.22, size: 0.065, color: '#ffd479' });
   void aimed;
   const btns: Btn[] = [];
   btns.push({ id: 'pcut', label: studio.cutaway ? 'interior cutaway on' : 'interior cutaway', x: 0.8, y: 0.03, w: 0.62, h: 0.14, active: studio.cutaway });
-  const groups: [string, string][] = [['exterior', 'exterior'], ['seats', 'seats'], ['rims', 'rims'], ['calipers', 'calipers'], ['aimed', 'aimed part']];
+  const groups: [string, string][] = [...studio.groups.map((g) => [g.id, g.id] as [string, string]), ['aimed', 'aimed part']];
   groups.forEach(([g, label], k) => {
     const active = g === 'aimed' ? target.kind === 'part' : target.kind === 'group' && target.group === g;
     btns.push({ id: 'pt:' + g, label, x: 0.08 + k * 0.272, y: 0.31, w: 0.252, h: 0.17, active, disabled: g === 'aimed' && !vrAimed });
@@ -748,8 +775,8 @@ function onSelectStart(st: PointerState) {
   const carHits = raycaster.intersectObjects(cars.map((c) => c.model), true).filter((h) => h.object.visible);
   const carHit = carHits[0];
   // paint panel open: aiming at the luxury sedan picks the part under the ray
-  if (carHit && vrPaintOpen && luxSelected() && carHit.object.userData.carIndex === LUX) {
-    const ph = carHits.find((h) => h.object.userData.carIndex === LUX && studio!.partFromHit(h)?.paintable);
+  if (carHit && vrPaintOpen && luxSelected() && carHit.object.userData.carIndex === selected) {
+    const ph = carHits.find((h) => h.object.userData.carIndex === selected && studio!.partFromHit(h)?.paintable);
     if (ph) {
       vrAimed = studio!.partFromHit(ph)!.part_id;
       setTarget({ kind: 'part', id: vrAimed });
@@ -932,7 +959,7 @@ boot('ready');
     rig: rig.position.toArray(),
     rigYaw: rig.rotation.y,
     cars: cars.map((c) => ({ id: c.def.id, label: c.def.label, running: c.audio.running, lastClip: c.audio.lastClip, played: [...c.audio.played], tris: c.tris, privateClips: CLIPS.filter((k) => c.audio.hasPrivate(k)), exhaust: c.audio.exhaust.getWorldPosition(new THREE.Vector3()).toArray(), pos: c.root.position.toArray() })),
-    paint: studio ? { open: paintOpen, vrOpen: vrPaintOpen, cutaway: studio.cutaway, target: target.kind === 'part' ? target.id : target.group, colors: studio.getConfig(), aimed: vrAimed } : null,
+    paint: studios.some(Boolean) ? { open: paintOpen, vrOpen: vrPaintOpen, car: cars[selected].def.id, cutaway: studio?.cutaway ?? false, target: target.kind === 'part' ? target.id : target.group, colors: studio?.getConfig() ?? {}, aimed: vrAimed, studios: studios.map((st, i) => st ? { car: CARS[i].id, cutaway: st.cutaway, colors: st.getConfig() } : null) } : null,
     info: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 },
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
