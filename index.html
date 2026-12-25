@@ -86,8 +86,8 @@
     }, 15000);
   })();
   </script>
-  <script type="module" crossorigin src="/car-showroom/assets/index-Bzi67PF9.js"></script>
-  <link rel="stylesheet" crossorigin href="/car-showroom/assets/index-CuJAD162.css">
+  <script type="module" crossorigin src="/car-showroom/assets/index-BrNeLQCe.js"></script>
+  <link rel="stylesheet" crossorigin href="/car-showroom/assets/index-BZ41LROf.css">
 </head>
 <body>
   <canvas id="scene" aria-label="3D car showroom"></canvas>
@@ -101,6 +101,19 @@
 
   <nav id="car-tabs" class="tabs" aria-label="Choose a car"></nav>
 
+  <div id="guide" class="guide" data-step="1" aria-label="Guided tour">
+    <div class="guide-line">
+      <div class="guide-steps">
+        <button type="button" data-step="1"><span class="n">1</span><span class="long">Build yours</span><span class="short">Build</span></button>
+        <button type="button" data-step="2"><span class="n">2</span><span class="long">Sit inside</span><span class="short">Cabin</span></button>
+        <button type="button" data-step="3"><span class="n">3</span><span class="long">Save your build</span><span class="short">Save</span></button>
+      </div>
+      <button id="guide-next" class="accent" type="button">Next: Sit inside →</button>
+      <button id="guide-toggle" type="button" aria-expanded="true">hide</button>
+    </div>
+    <p id="guide-hint" class="guide-hint" hidden></p>
+  </div>
+
   <div class="bottom">
     <div id="sounds" class="sounds" aria-label="Car sounds"></div>
     <div class="actions">
@@ -108,6 +121,7 @@
       <button id="paint-btn" type="button">paint</button>
       <button id="ask-btn" type="button" class="accent">Ask about this car</button>
       <button id="credits-btn" type="button">credits</button>
+      <button id="stats-btn" type="button">stats</button>
       <button id="own-btn" type="button">use my own recordings</button>
     </div>
     <p class="tip">drag to spin · pinch to zoom · tap a car to choose it · in VR: walk, or left stick to teleport</p>
@@ -170,6 +184,44 @@
       <div id="own-rows" class="own-rows"></div>
       <p id="own-status" class="done" aria-live="polite"></p>
       <div class="row"><button id="own-clear" type="button">clear this car's recordings</button><button id="own-close" type="button">close</button></div>
+    </div>
+  </div>
+
+  <div id="save" class="modal" hidden role="dialog" aria-label="Save your build">
+    <div class="sheet save-sheet">
+      <div class="save-head"><h2>3 · Save your build</h2><button id="save-close" type="button">close</button></div>
+      <div id="save-summary" class="save-summary"></div>
+      <div class="save-grid">
+        <div class="save-qr">
+          <canvas id="save-qr" width="200" height="200" aria-label="QR code for this build"></canvas>
+          <p class="save-scan">scan to open this exact build on a phone</p>
+          <button id="copy-build" type="button">Copy build link</button>
+          <p id="build-url" class="build-url"></p>
+        </div>
+        <form id="lead-form" class="lead-form">
+          <h3>Send my build / Ask about this car</h3>
+          <label>your name <input id="lead-name" type="text" autocomplete="name" /></label>
+          <label>email or phone <input id="lead-contact" type="text" autocomplete="email" required /></label>
+          <label>note (optional) <textarea id="lead-note" rows="2"></textarea></label>
+          <button type="submit" class="accent">Send my build</button>
+          <a id="lead-mailto" class="mailto" hidden>email the dealer</a>
+          <p id="lead-status" class="lead-status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="stats" class="modal" hidden role="dialog" aria-label="Dealer stats">
+    <div class="sheet">
+      <h2>Dealer stats</h2>
+      <p class="stats-note">Counted in this browser on this device only.</p>
+      <div id="stats-body" class="stats-body"></div>
+      <div class="row stats-actions">
+        <button id="export-metrics" type="button">Export metrics (JSON)</button>
+        <button id="export-leads" type="button">Export leads (CSV)</button>
+        <button id="reset-stats" type="button">Reset stats</button>
+        <button id="stats-close" type="button">close</button>
+      </div>
     </div>
   </div>
 
