@@ -7,6 +7,9 @@ import { CarAudio, makeContext } from './audio';
 import { Panel, type Btn } from './panels';
 import { loadOwn, saveOwn, deleteOwn, clipFromName } from './own-recordings';
 import { PaintStudio, loadManifest, SWATCHES, type Target, type GroupId } from './paint';
+import { MetricsStore } from './metrics';
+import { Guided, type Step } from './guided';
+import { decodeColors, makeBuildUrl, drawQr, dealerConfig, submitLead, mailtoHref, loadLeads, leadsCsv, download, type Lead } from './leads';
 import './style.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -176,6 +179,27 @@ for (let i = 0; i < CARS.length; i++) {
   } catch (e) { console.warn('paint studio unavailable for ' + CARS[i].id, e); }
 }
 studio = studios[LUX];
+
+// ---------- build link: ?car=<id>&p=part:hex,... restores a saved build ----------
+const metrics = new MetricsStore();
+metrics.bump('sessions');
+let restoredBuild: { car: string; applied: number; requested: number } | null = null;
+{
+  const wantCar = params.get('car');
+  const idx = wantCar ? CARS.findIndex((d) => d.id === wantCar) : -1;
+  if (idx >= 0) {
+    selected = idx;
+    const colors = decodeColors(params.get('p'));
+    const st = studios[idx];
+    let applied = 0;
+    if (st) for (const [id, hex] of Object.entries(colors)) if (st.setColor(id, hex)) applied++;
+    restoredBuild = { car: CARS[idx].id, applied, requested: Object.keys(colors).length };
+    studio = studios[idx];
+    log(`build-link:${CARS[idx].id}:${applied}`);
+  }
+}
+metrics.carPick(CARS[selected].id);
+
 const luxSelected = () => !!studios[selected];
 const syncStudio = () => { studio = studios[selected]; };
 
@@ -200,6 +224,7 @@ function selectCar(i: number) {
   // stop the previous car's engine so only one runs
   if (cars[selected].audio.running) cars[selected].audio.play('shutoff');
   selected = i;
+  metrics.carPick(cars[i].def.id);
   log('select:' + cars[i].def.id);
   // leaving a car: its cutaway goes off; the paint panel closes (colours stay on that car)
   for (const st of studios) if (st?.cutaway) st.setCutaway(false);
@@ -210,6 +235,10 @@ function selectCar(i: number) {
   syncStudio();
   buildGroupButtons();
   if (!renderer.xr.isPresenting) focusPhoneCamera(true);
+  // guided flow follows the newly selected car
+  if (guideUsed && guided.step === 1 && luxSelected()) { paintOpen = true; vrPaintOpen = renderer.xr.isPresenting; fillPartList(); }
+  if (guideUsed && guided.step === 2) { setCutawayTo(true); if (!renderer.xr.isPresenting) cabinView(); }
+  if (guideUsed && guided.step === 3 && !renderer.xr.isPresenting && !saveModal.hidden) openSave();
   refresh();
 }
 
@@ -381,6 +410,7 @@ buildGroupButtons();
 function applyPaint(hex: string) {
   if (!studio || !luxSelected()) return;
   const n = studio.paint(target, hex);
+  if (n > 0) metrics.swatchPick(hex);
   log(`paint:${target.kind === 'part' ? target.id : target.group}:${hex}:${n}`);
   drawPaintUi();
 }
@@ -468,6 +498,8 @@ function refresh() {
   drawVrPaint();
   drawPaintUi();
   drawVrAsk();
+  drawVrGuide();
+  drawVrSave();
 }
 
 // ---------- phone camera: orbit around the selected car ----------
@@ -479,7 +511,8 @@ function focusPhoneCamera(snap = false) {
 focusPhoneCamera(true);
 function updatePhoneCamera(dt: number) {
   const t = cars[selected].root.position;
-  orbit.target.lerp(new THREE.Vector3(t.x, 0.75, t.z), Math.min(1, dt * 4));
+  const cabin = guideUsed && guided.step === 2;
+  orbit.target.lerp(new THREE.Vector3(t.x, cabin ? 0.95 : 0.75, t.z), Math.min(1, dt * 4));
   const cp = Math.cos(orbit.pitch);
   camera.position.set(
     orbit.target.x + Math.sin(orbit.yaw) * cp * orbit.dist,
@@ -489,19 +522,21 @@ function updatePhoneCamera(dt: number) {
   // keep the phone camera inside the room (walls at |x| 10, |z| 6.5)
   camera.position.x = THREE.MathUtils.clamp(camera.position.x, -9.6, 9.6);
   camera.position.z = THREE.MathUtils.clamp(camera.position.z, -6.1, 6.1);
-  camera.position.y = Math.min(camera.position.y, 4.2);
+  camera.position.y = Math.min(camera.position.y, cabin ? 3.6 : 4.2);
   const wantFov = camera.aspect < 1 ? Math.min(80, 50 + (1 - camera.aspect) * 45) : 50;
   if (Math.abs(camera.fov - wantFov) > 0.01) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
   // portrait phones: pull back so the whole car fits the narrow view
   if (camera.aspect < 0.8 && !orbit.userZoom) {
-    const back = Math.min(2.2, 0.8 / camera.aspect);
+    const back = cabin ? Math.min(1.2, 0.8 / camera.aspect) : Math.min(2.2, 0.8 / camera.aspect);
     camera.position.sub(orbit.target).multiplyScalar(back).add(orbit.target);
     camera.position.x = THREE.MathUtils.clamp(camera.position.x, -9.6, 9.6);
     camera.position.z = THREE.MathUtils.clamp(camera.position.z, -6.1, 6.1);
+    // the pull-back can lift the camera into the ceiling; keep it under the roof in the cabin step
+    if (cabin) camera.position.y = Math.min(camera.position.y, 3.6);
   }
   camera.lookAt(orbit.target);
   // labels face the camera on phones too, above each car
-  cars.forEach((c) => { c.label.mesh.visible = true; c.label.mesh.quaternion.copy(camera.quaternion); });
+  cars.forEach((c) => { c.label.mesh.visible = !(guideUsed && guided.step === 2); c.label.mesh.quaternion.copy(camera.quaternion); });
 }
 
 // pointer: drag = spin, pinch/wheel = zoom, tap = detail / car
@@ -694,6 +729,47 @@ function pressButton(id: string) {
   else if (id.startsWith('pc:')) { applyPaint(id.slice(3)); refresh(); }
   else if (id === 'preset') { studio?.reset(target); log('paint-reset:target'); refresh(); }
   else if (id === 'presetall') { studio?.reset(); log('paint-reset:all'); refresh(); }
+  else if (id.startsWith('gstep:')) guided.go(Number(id.slice(6)) as Step);
+  else if (id === 'gsaveclose') { vrSaveOpen = false; drawVrSave(); }
+}
+
+// VR guided step row: a slim strip above the sound panel (1 Build / 2 Cabin / 3 Save)
+const vrGuide = new Panel(1.5, 0.24, 512);
+scene.add(vrGuide.mesh);
+function drawVrGuide() {
+  const p = vrGuide;
+  const pos = cars[selected].root.position;
+  p.mesh.position.set(pos.x + 2.55, 2.2, pos.z + 1.3);
+  p.mesh.rotation.set(0, -0.55, 0);
+  p.mesh.visible = renderer.xr.isPresenting && !vrPaintOpen;
+  p.clear();
+  const labels = ['1 Build', '2 Cabin', '3 Save'];
+  p.drawButtons(labels.map((label, k) => ({ id: 'gstep:' + (k + 1), label, x: 0.04 + k * 0.48, y: 0.035, w: 0.46, h: 0.17, active: guided.step === k + 1 })));
+}
+
+// VR save panel: QR of the build link, shown in step 3
+const vrSave = new Panel(1.1, 1.35);
+vrSave.mesh.visible = false;
+scene.add(vrSave.mesh);
+let vrSaveOpen = false;
+const vrQrCanvas = document.createElement('canvas');
+function drawVrSave() {
+  const p = vrSave;
+  p.mesh.visible = vrSaveOpen && renderer.xr.isPresenting;
+  if (!p.mesh.visible) return;
+  const pos = cars[selected].root.position;
+  p.mesh.position.set(pos.x - 2.2, 1.55, pos.z + 1.2);
+  p.mesh.rotation.set(0, 0.55, 0);
+  p.clear();
+  p.text({ text: 'save your build', x: 0.55, y: 0.09, size: 0.08, align: 'center', bold: true });
+  const url = currentBuildUrl();
+  if (vrQrCanvas.dataset.text !== url) drawQr(vrQrCanvas, url, 512);
+  const side = 0.8 * p.pxPerM;
+  p.ctx.drawImage(vrQrCanvas, (p.canvas.width - side) / 2, 0.17 * p.pxPerM, side, side);
+  const n = Object.keys(currentColors()).length;
+  p.text({ text: cars[selected].def.label + (n ? ` · ${n} painted parts` : ' · stock finish'), x: 0.55, y: 1.04, size: 0.055, align: 'center', color: '#c9ced8' });
+  p.text({ text: 'scan with a phone to open + send', x: 0.55, y: 1.12, size: 0.05, align: 'center', color: '#c9ced8' });
+  p.drawButtons([{ id: 'gsaveclose', label: 'close', x: 0.35, y: 1.19, w: 0.4, h: 0.12 }]);
 }
 
 // hint panel (guided first visit)
@@ -750,7 +826,7 @@ function isMover(st: PointerState) { return st.ray.userData.handedness === 'left
 
 function panelHit(st: PointerState): { panel: Panel; btn: Btn } | null {
   rayFrom(st);
-  const panels = [vrPanel, vrPaint, vrAsk, vrCredits].filter((p) => p.mesh.visible);
+  const panels = [vrPanel, vrPaint, vrAsk, vrCredits, vrGuide, vrSave].filter((p) => p.mesh.visible);
   const hit = raycaster.intersectObjects(panels.map((p) => p.mesh), false)[0];
   if (!hit || !hit.uv) return null;
   const panel = panels.find((p) => p.mesh === hit.object)!;
@@ -862,7 +938,7 @@ function updatePointers() {
       } else { st.target = null; marker.visible = false; }
     } else if (!isMover(st)) {
       const h = panelHit(st);
-      for (const p of [vrPanel, vrPaint, vrAsk, vrCredits]) p.setHover(h && h.panel === p ? h.btn.id : null);
+      for (const p of [vrPanel, vrPaint, vrAsk, vrCredits, vrGuide, vrSave]) p.setHover(h && h.panel === p ? h.btn.id : null);
       drawVrPanel(); drawVrPaint(); drawVrAsk();
       if (creditsShown) drawVrCredits();
     }
@@ -896,6 +972,7 @@ renderer.xr.addEventListener('sessionstart', () => {
   rig.position.set(0, 0, 5.0);
   rig.rotation.set(0, 0, 0);
   hintUntil = performance.now() + 12000;
+  metrics.bump('vrSessions');
   log('xr:start');
   refresh();
 });
@@ -904,6 +981,8 @@ renderer.xr.addEventListener('sessionend', () => {
   rig.position.set(0, 0, 0);
   rig.rotation.set(0, 0, 0);
   log('xr:end');
+  metrics.flush();
+  if (guided.step === 2) guided.setHint(luxSelected() ? 'interior cutaway on · try Start, Rev and Door' : 'cabin view · try Start, Rev and Door');
   refresh();
 });
 
@@ -913,6 +992,7 @@ let frames = 0, fpsT = performance.now(), fps = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   const xr = renderer.xr.isPresenting;
+  metrics.tick(xr);
   if (xr) {
     updateSticks();
     updatePointers();
@@ -945,9 +1025,223 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
+
+// ---------- guided flow, save-your-build, lead capture, dealer stats ----------
+const dealer = dealerConfig();
+const stepsSeen = new Set<Step>();
+
+function currentColors(): Record<string, string> {
+  return studios[selected]?.getConfig() ?? {};
+}
+function currentBuildUrl() { return makeBuildUrl(cars[selected].def.id, currentColors()); }
+
+function setCutawayTo(on: boolean) {
+  if (!studio || !luxSelected() || studio.cutaway === on) return;
+  studio.setCutaway(on);
+  log('cutaway:' + studio.cutaway);
+}
+
+function cabinView() {
+  // clean look down into the cabin from the front three-quarter side
+  orbit.pitch = 0.8;
+  orbit.yaw = 0.5;
+  orbit.dist = 5.6;
+  orbit.userZoom = false;
+}
+
+const soundButtons = () => [...soundBar.children] as HTMLElement[];
+function highlightSounds(on: boolean) {
+  for (const b of soundButtons()) b.classList.toggle('hl', on && ['start', 'rev', 'door'].includes(b.dataset.clip || ''));
+}
+
+const saveModal = $('save');
+const qrCanvas = $('save-qr') as HTMLCanvasElement;
+let saveBuildCounted = false;
+
+function summarize(el: HTMLElement) {
+  const colors = currentColors();
+  const byHex = new Map<string, number>();
+  for (const hex of Object.values(colors)) byHex.set(hex, (byHex.get(hex) || 0) + 1);
+  el.innerHTML = '';
+  const title = document.createElement('b');
+  title.textContent = cars[selected].def.label;
+  el.appendChild(title);
+  const line = document.createElement('div');
+  line.textContent = byHex.size ? `custom finish · ${Object.keys(colors).length} painted part${Object.keys(colors).length === 1 ? '' : 's'}` : 'stock finish';
+  el.appendChild(line);
+  if (byHex.size) {
+    const chips = document.createElement('div');
+    chips.className = 'save-chips';
+    for (const [hex, n] of byHex) {
+      const chip = document.createElement('span');
+      chip.className = 'save-chip';
+      const dot = document.createElement('i');
+      dot.style.background = hex;
+      chip.append(dot, document.createTextNode(`${hex} · ${n}`));
+      chips.appendChild(chip);
+    }
+    el.appendChild(chips);
+  }
+}
+
+function openSave() {
+  summarize($('save-summary'));
+  const url = currentBuildUrl();
+  drawQr(qrCanvas, url, 200);
+  $('build-url').textContent = url;
+  $('lead-status').hidden = true;
+  ($('lead-mailto') as HTMLAnchorElement).hidden = true;
+  saveModal.hidden = false;
+  if (!saveBuildCounted) { saveBuildCounted = true; metrics.bump('buildsSaved'); }
+  log('save:open');
+  drawVrSave();
+}
+function closeSave() { saveModal.hidden = true; vrSaveOpen = false; drawVrSave(); }
+$('save-close').addEventListener('click', closeSave);
+
+$('copy-build').addEventListener('click', async () => {
+  const url = currentBuildUrl();
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+  }
+  $('copy-build').textContent = ok ? 'Copied!' : 'Copy failed, link shown below';
+  $('build-url').style.maxHeight = 'none';
+  metrics.bump('buildsSaved');
+  log('save:copy');
+  setTimeout(() => { $('copy-build').textContent = 'Copy build link'; }, 1800);
+});
+
+let lastLead: Lead | null = null;
+$('lead-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const contact = ($('lead-contact') as HTMLInputElement).value.trim();
+  if (!contact) return;
+  const lead: Lead = {
+    name: ($('lead-name') as HTMLInputElement).value.trim(),
+    contact,
+    note: ($('lead-note') as HTMLTextAreaElement).value.trim(),
+    car: cars[selected].def.id,
+    carLabel: cars[selected].def.label,
+    colors: currentColors(),
+    buildUrl: currentBuildUrl(),
+    timestamp: new Date().toISOString(),
+    delivery: '',
+    metrics: metrics.snapshot(),
+  };
+  lastLead = lead;
+  metrics.bump('leadsSubmitted');
+  const status = $('lead-status');
+  status.hidden = false;
+  status.classList.remove('ok');
+  status.textContent = dealer.webhook ? 'Saving…' : '';
+  const r = await submitLead(lead, dealer);
+  status.textContent = r.status;
+  status.classList.toggle('ok', r.kind === 'sent');
+  const mail = $('lead-mailto') as HTMLAnchorElement;
+  if (dealer.dealerEmail && r.kind !== 'sent') {
+    mail.href = mailtoHref(dealer.dealerEmail, lead);
+    mail.hidden = false;
+  } else mail.hidden = true;
+  log('lead:' + r.kind);
+  if (!$('stats').hidden) drawStats();
+});
+
+function applyStep(step: Step) {
+  if (!stepsSeen.has(step)) { stepsSeen.add(step); metrics.bump(`step${step}` as 'step1' | 'step2' | 'step3'); }
+  highlightSounds(step === 2);
+  if (step !== 3) closeSave();
+  if (step === 1) {
+    setCutawayTo(false);
+    if (!renderer.xr.isPresenting) orbit.pitch = 0.22;
+    if (luxSelected()) { paintOpen = true; vrPaintOpen = renderer.xr.isPresenting; fillPartList(); }
+    guided.setHint(luxSelected() ? 'pick colours in the paint studio, then tap Next' : 'pick a car with the tabs, then tap Next');
+  } else if (step === 2) {
+    paintOpen = false;
+    vrPaintOpen = false;
+    setCutawayTo(true);
+    if (!renderer.xr.isPresenting) cabinView();
+    guided.setHint(renderer.xr.isPresenting
+      ? 'step up to the car and look inside · try Start, Rev and Door on the panel'
+      : luxSelected() ? 'interior cutaway on · try Start, Rev and Door' : 'cabin view · try Start, Rev and Door');
+  } else {
+    setCutawayTo(false);
+    paintOpen = false;
+    vrPaintOpen = false;
+    if (!renderer.xr.isPresenting) orbit.pitch = 0.22;
+    guided.setHint('');
+    if (renderer.xr.isPresenting) { vrSaveOpen = true; metrics.bump('buildsSaved'); drawVrSave(); }
+    else openSave();
+  }
+  log('guide:' + step);
+  refresh();
+}
+
+let guideUsed = false;   // true once the guest taps a step; before that the sandbox behaves as before
+const guided = new Guided({ onStep: (step) => { guideUsed = true; applyStep(step); } });
+
+// dealer stats
+function fmtMs(ms: number) {
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+}
+function drawStats() {
+  const m = metrics.snapshot();
+  const body = $('stats-body');
+  const rows: [string, string][] = [
+    ['sessions started', String(m.sessions)],
+    ['VR sessions', String(m.vrSessions)],
+    ['avg time per session', fmtMs(m.sessions ? m.totalSessionMs / m.sessions : 0)],
+    ['avg time in headset (VR)', fmtMs(m.vrSessions ? m.totalVrMs / m.vrSessions : 0)],
+    ['builds saved (QR shown / link copied)', String(m.buildsSaved)],
+    ['leads submitted', String(m.leadsSubmitted)],
+    ['leads stored on this device', String(loadLeads().length)],
+  ];
+  const funnel: [string, string][] = [
+    ['step 1 · build yours', String(m.step1)],
+    ['step 2 · sit inside', String(m.step2)],
+    ['step 3 · save your build', String(m.step3)],
+  ];
+  body.innerHTML = '';
+  const add = (k: string, v: string) => {
+    const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
+    const b = document.createElement('span'); b.className = 'v'; b.textContent = v;
+    body.append(a, b);
+  };
+  const wide = (t: string) => { const d = document.createElement('div'); d.className = 'wide'; d.textContent = t; body.appendChild(d); };
+  wide('totals');
+  rows.forEach(([k, v]) => add(k, v));
+  wide('completion funnel');
+  funnel.forEach(([k, v]) => add(k, v));
+  wide('car picks');
+  for (const c of CARS) add(c.label, String(m.carPicks[c.id] || 0));
+  wide('colour picks');
+  const sw = Object.entries(m.swatchPicks).sort((a, b) => b[1] - a[1]);
+  if (!sw.length) add('none yet', '0');
+  for (const [hex, n] of sw) add(hex, String(n));
+  wide('lead delivery');
+  add('webhook', dealer.webhook ? 'set' : 'not set');
+  add('dealer email', dealer.dealerEmail ? 'set' : 'not set');
+}
+$('stats-btn').addEventListener('click', () => { drawStats(); $('stats').hidden = false; });
+$('stats-close').addEventListener('click', () => { $('stats').hidden = true; });
+$('export-metrics').addEventListener('click', () => { metrics.flush(); download('showroom-metrics.json', JSON.stringify(metrics.snapshot(), null, 2), 'application/json'); });
+$('export-leads').addEventListener('click', () => download('showroom-leads.csv', leadsCsv(), 'text/csv'));
+$('reset-stats').addEventListener('click', () => { metrics.reset(); drawStats(); });
+
 // ---------- boot done + test hooks ----------
 refresh();
+guided.draw();
+if (!stepsSeen.has(1)) { stepsSeen.add(1); metrics.bump('step1'); }
+if (params.get('stats') === '1') { drawStats(); $('stats').hidden = false; }
 document.body.classList.add('ready');
+addEventListener('pagehide', () => metrics.flush());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') metrics.flush(); });
 $('status').hidden = true;
 boot('ready');
 
@@ -965,6 +1259,12 @@ boot('ready');
     triangles: renderer.info.render.triangles,
     fps,
     events: [...events],
+    guided: { step: guided.step, collapsed: guided.collapsed, saveOpen: !saveModal.hidden, vrSaveOpen, buildUrl: currentBuildUrl(), qrText: qrCanvas.dataset.text ?? null },
+    metrics: metrics.snapshot(),
+    restoredBuild,
+    dealer: { webhook: Boolean(dealer.webhook), dealerEmail: Boolean(dealer.dealerEmail) },
+    leads: loadLeads().length,
+    lastLead,
   }),
   play: (clip: ClipName) => playClip(selected, clip),
   select: (i: number) => selectCar(i),

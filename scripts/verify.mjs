@@ -311,6 +311,133 @@ try {
   check('classic paint: no console or page errors', cerrors.length === 0, cerrors.join(' | '));
   await cctx.close();
 
+
+  // ---------- guided 3-step flow, build link, lead capture, dealer stats ----------
+  const gctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const gerrors = [];
+  const gp = await gctx.newPage(); watch(gp, gerrors);
+  const gboot = async (u) => { await gp.goto(u, { waitUntil: 'load' }); await gp.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 }); await gp.waitForTimeout(1000); };
+  await gboot(url);
+  let gs = await state(gp);
+  check('guided: 3-step bar is visible and starts on step 1', (await gp.isVisible('#guide')) && gs.guided.step === 1 && (await gp.$$('#guide [data-step]')).length === 3);
+  check('guided: metrics exposed, session counted', gs.metrics && gs.metrics.sessions >= 1 && gs.metrics.step1 >= 1, JSON.stringify(gs.metrics));
+  await gp.click('#guide [data-step="1"]'); await gp.waitForTimeout(300);
+  gs = await state(gp);
+  check('guided: step 1 opens the paint studio', gs.guided.step === 1 && gs.paint.open === true && (await gp.isVisible('#paint')));
+  await gp.click('#paint-swatches button[data-hex="#842b3b"]');
+  await gp.click('#paint-groups button[data-group="seats"]');
+  await gp.click('#paint-swatches button[data-hex="#e8e2d5"]');
+  await gp.waitForTimeout(200);
+  const built = (await state(gp)).paint.colors;
+  await gp.click('#guide-next'); await gp.waitForTimeout(600);
+  gs = await state(gp);
+  check('guided: Next -> step 2 turns the interior cutaway on', gs.guided.step === 2 && gs.paint.cutaway === true && gs.paint.open === false);
+  const hl = await gp.$$eval('#sounds button.hl', (bs) => bs.map((b) => b.dataset.clip));
+  check('guided: step 2 highlights Start, Rev and Door', JSON.stringify(hl) === JSON.stringify(['start', 'rev', 'door']), hl.join(','));
+  await gp.click('#guide-next'); await gp.waitForTimeout(600);
+  gs = await state(gp);
+  const qr = await gp.evaluate(() => { const c = document.getElementById('save-qr'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 80) dark++; return { w: c.width, dark, text: c.dataset.text }; });
+  check('guided: Next -> step 3 opens Save your build with a drawn QR code', gs.guided.step === 3 && (await gp.isVisible('#save')) && qr.w > 50 && qr.dark > 200, JSON.stringify(qr));
+  const buildUrl = gs.guided.buildUrl;
+  const bu = new URL(buildUrl);
+  check('guided: build link carries the car and the custom colours', bu.searchParams.get('car') === 'luxury' && /ext_[a-z_]+:842b3b/.test(bu.searchParams.get('p') || '') && qr.text === buildUrl, buildUrl);
+  const summary = await gp.textContent('#save-summary');
+  check('guided: summary shows the car and custom finish', /luxury sedan/.test(summary) && /custom finish/.test(summary) && /#842b3b/.test(summary), summary.replace(/\s+/g, ' ').trim());
+  check('guided: lead form is in the Save modal', (await gp.isVisible('#lead-form')) && /Send my build \/ Ask about this car/.test(await gp.textContent('#lead-form')));
+  if (shots) await gp.screenshot({ path: path.join(proofDir, 'save-build-qr.png') });
+
+  // lead with no dealer settings: saved locally, honest status
+  await gp.fill('#lead-name', 'Test Guest');
+  await gp.fill('#lead-contact', 'guest@example.com');
+  await gp.fill('#lead-note', 'call me');
+  await gp.click('#lead-form button[type="submit"]'); await gp.waitForTimeout(400);
+  const leadStatus = (await gp.textContent('#lead-status')).trim();
+  const storedLeads = await gp.evaluate(() => JSON.parse(localStorage.getItem('showroom-leads') || '[]'));
+  gs = await state(gp);
+  check('lead: saved on this device', storedLeads.length === 1 && storedLeads[0].contact === 'guest@example.com' && storedLeads[0].car === 'luxury' && storedLeads[0].buildUrl === buildUrl);
+  check('lead: honest status when no webhook or dealer email is set', leadStatus === 'Saved on this device (add ?webhook= or ?dealer_email= to send live)', leadStatus);
+  check('lead: leadsSubmitted incremented', gs.metrics.leadsSubmitted === 1, String(gs.metrics.leadsSubmitted));
+
+  // stats drawer
+  await gp.click('#save-close');
+  await gp.click('#stats-btn'); await gp.waitForTimeout(200);
+  const statsText = (await gp.textContent('#stats-body')).replace(/\s+/g, ' ');
+  gs = await state(gp);
+  check('stats: drawer opens with non-zero sessions, steps and leads', (await gp.isVisible('#stats')) && gs.metrics.sessions >= 1 && gs.metrics.step2 >= 1 && gs.metrics.step3 >= 1 && gs.metrics.buildsSaved >= 1 && gs.metrics.leadsSubmitted >= 1 && /leads submitted\s*1/.test(statsText), statsText.slice(0, 200));
+  check('stats: counts colour picks', (gs.metrics.swatchPicks['#842b3b'] || 0) >= 1 && (gs.metrics.carPicks.luxury || 0) >= 1);
+  check('stats: export buttons present', (await gp.isVisible('#export-metrics')) && (await gp.isVisible('#export-leads')) && (await gp.isVisible('#reset-stats')));
+  const csv = await gp.evaluate(async () => { const dl = new Promise((res) => { const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = orig; fetch(this.href).then((r) => r.text()).then(res); }; }); document.getElementById('export-leads').click(); return dl; });
+  check('stats: Export leads (CSV) contains the lead', /guest@example.com/.test(csv) && /^timestamp,name,contact/.test(csv), csv.slice(0, 120));
+  await gp.click('#stats-close');
+
+  // collapse + jump
+  await gp.click('#guide-toggle');
+  check('guided: bar collapses to a guide button', await gp.isHidden('#guide-next'));
+  await gp.click('#guide-toggle');
+  await gp.click('#guide [data-step="1"]'); await gp.waitForTimeout(300);
+  check('guided: jumping straight back to step 1 reopens the paint studio', (await state(gp)).guided.step === 1 && (await gp.isVisible('#paint')));
+
+  // build URL round trip
+  await gboot(buildUrl);
+  gs = await state(gp);
+  const same = JSON.stringify(Object.entries(gs.paint.studios[1].colors).sort()) === JSON.stringify(Object.entries(built).sort());
+  check('build link: reloading it selects the same car and restores the exact custom colours', gs.cars[gs.selected].id === 'luxury' && Object.keys(built).length > 0 && same, `${Object.keys(built).length} parts, restored ${gs.restoredBuild && gs.restoredBuild.applied}`);
+  await gboot(url + '?car=classic&stats=1');
+  gs = await state(gp);
+  check('build link: ?car=classic selects the classic sports car', gs.cars[gs.selected].id === 'classic');
+  check('stats: ?stats=1 opens the dealer stats', await gp.isVisible('#stats'));
+  await gp.click('#stats-close');
+  await gp.click('#guide [data-step="2"]'); await gp.waitForTimeout(400);
+  check('guided: step 2 on the classic sports car turns its cutaway on', (await state(gp)).paint.studios[0].cutaway === true);
+  check('guided: draw calls stay under 150', (await state(gp)).drawCalls < 150, `drawCalls=${(await state(gp)).drawCalls}`);
+  if (shots) { await gboot(url); await gp.click('#guide [data-step="1"]'); await gp.waitForTimeout(800); await gp.screenshot({ path: path.join(proofDir, 'guided-flow.png') }); }
+  check('guided: no console or page errors', gerrors.length === 0, gerrors.join(' | '));
+  await gctx.close();
+
+  // lead delivery: webhook (mocked) and dealer email
+  const lctx = await browser.newContext({ viewport: { width: 1100, height: 800 } });
+  const lerrors = [];
+  const lp = await lctx.newPage();
+  // the mocked webhook deliberately answers 500 once, to prove a failed send is never reported as sent
+  lp.on('console', (m) => { if (m.type() === 'error' && !/hooks\.example\.test/.test(m.location()?.url || '')) lerrors.push(m.text()); });
+  lp.on('pageerror', (e) => lerrors.push('pageerror: ' + e.message));
+  lp.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('hooks.example.test')) lerrors.push(`HTTP ${r.status()} ${r.url()}`); });
+  const posts = [];
+  let hookStatus = 200;
+  await lctx.route('https://hooks.example.test/**', async (route) => { posts.push({ method: route.request().method(), body: route.request().postData(), type: route.request().headers()['content-type'] }); await route.fulfill({ status: hookStatus, headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
+  const lboot = async (u) => { await lp.goto(u, { waitUntil: 'load' }); await lp.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 }); await lp.waitForTimeout(800); };
+  const sendLead = async (contact) => { if (await lp.isHidden('#save')) await lp.click('#guide [data-step="3"]'); await lp.fill('#lead-contact', contact); await lp.click('#lead-form button[type="submit"]'); await lp.waitForTimeout(700); return (await lp.textContent('#lead-status')).trim(); };
+  await lboot(url + '?webhook=' + encodeURIComponent('https://hooks.example.test/lead'));
+  let st1 = await sendLead('555-0100');
+  const posted = posts[0] && posts[0].body ? JSON.parse(posts[0].body) : {};
+  check('lead: ?webhook= POSTs JSON with name, contact, note, car, colours, build link, time and metrics', posts.length === 1 && posts[0].method === 'POST' && /json/.test(posts[0].type || '') && ['name', 'contact', 'note', 'car', 'colors', 'buildUrl', 'timestamp', 'metrics'].every((k) => k in posted) && posted.contact === '555-0100', JSON.stringify(posted).slice(0, 200));
+  check('lead: "Sent to dealer" after an HTTP 2xx webhook response', st1 === 'Sent to dealer', st1);
+  check('lead: scanned build link keeps the webhook setting', /webhook=/.test((await state(lp)).guided.buildUrl));
+  hookStatus = 500;
+  const st2 = await sendLead('555-0101');
+  check('lead: a failed webhook never claims it was sent', !/Sent to dealer/.test(st2) && /Saved on this device/.test(st2), st2);
+  await lboot(url + '?dealer_email=sales%40example.test');
+  const st3 = await sendLead('555-0102');
+  const mail = await lp.getAttribute('#lead-mailto', 'href');
+  check('lead: ?dealer_email= says "Ready to email dealer" and offers a prefilled mailto', st3 === 'Ready to email dealer' && (await lp.isVisible('#lead-mailto')) && /^mailto:sales@example\.test\?/.test(mail || '') && /Build/.test(decodeURIComponent(mail || '')), `${st3} ${mail}`);
+  const allLeads = await lp.evaluate(() => JSON.parse(localStorage.getItem('showroom-leads') || '[]'));
+  check('lead: every submission is kept on this device', allLeads.length === 3, String(allLeads.length));
+  check('lead: no console or page errors', lerrors.length === 0, lerrors.join(' | '));
+  await lctx.close();
+
+  // phone: guide bar fits
+  const fctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const fp = await fctx.newPage();
+  await fp.goto(url, { waitUntil: 'load' });
+  await fp.waitForFunction(() => Boolean(window.__SHOWROOM__), null, { timeout: 90000 });
+  await fp.waitForTimeout(1000);
+  const pf = await fp.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, off: [...document.querySelectorAll('#guide button, .actions button, #sounds button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && (r.left < -0.5 || r.right > innerWidth + 0.5); }).length }));
+  check('phone: guided bar fits 390px with no horizontal overflow', pf.sw <= pf.iw && pf.off === 0, JSON.stringify(pf));
+  await fp.tap('#guide [data-step="3"]'); await fp.waitForTimeout(500);
+  const sm = await fp.evaluate(() => { const r = document.querySelector('#save .sheet').getBoundingClientRect(); return { l: r.left, r: r.right, iw: innerWidth, sw: document.documentElement.scrollWidth }; });
+  check('phone: Save your build modal fits the screen', sm.l >= 0 && sm.r <= sm.iw + 0.5 && sm.sw <= sm.iw, JSON.stringify(sm));
+  await fctx.close();
+
   const pctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
   const perrors = [];
   const pp = await pctx.newPage(); watch(pp, perrors);

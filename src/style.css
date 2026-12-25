@@ -89,3 +89,77 @@ body.xr .paint { display: none; }
   .paint-label { font-size: 11px; }
   .paint-target { font-size: 13px; }
 }
+
+/* ---------- guided 3-step flow ---------- */
+.guide { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 104px); left: 10px; right: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 5; pointer-events: none; }
+.guide > * { pointer-events: auto; }
+.guide-line { display: flex; gap: 6px; align-items: center; justify-content: center; max-width: 100%; }
+.guide-steps { display: flex; gap: 3px; background: var(--bg); padding: 3px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); }
+.guide button { min-height: 36px; padding: 5px 10px; font-size: 14px; border-radius: 9px; white-space: nowrap; }
+.guide-steps button { background: transparent; border-color: transparent; color: #c9ced8; }
+.guide-steps button .n { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; border-radius: 9px; background: rgba(255,255,255,0.16); font-size: 12px; margin-right: 5px; text-align: center; }
+.guide-steps button.current { background: var(--accent); color: #1a1406; font-weight: 700; }
+.guide-steps button.current .n { background: rgba(0,0,0,0.18); }
+.guide-steps button.done { color: #5fe39a; }
+.guide-steps .short { display: none; }
+#guide-next { font-size: 14px; }
+#guide-toggle { background: var(--bg); color: #c9ced8; }
+.guide.collapsed .guide-steps, .guide.collapsed #guide-next, .guide.collapsed .guide-hint { display: none; }
+.guide-hint { margin: 0; background: var(--bg); padding: 4px 10px; border-radius: 9px; font-size: 13px; color: #f2f4f8; max-width: min(560px, 100%); text-align: center; }
+.sounds button.hl { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: 0 0 0 4px rgba(232,178,58,0.28); }
+body.xr .guide { display: none; }
+
+/* paint panel starts below the guide bar on desktop */
+@media (min-width: 701px) { .paint { top: calc(max(10px, env(safe-area-inset-top)) + 156px); max-height: calc(100vh - 380px); } }
+
+@media (max-width: 560px) {
+  .guide { top: calc(max(10px, env(safe-area-inset-top)) + 94px); left: 6px; right: 6px; }
+  .guide-line { gap: 4px; }
+  .guide button { min-height: 34px; padding: 4px 8px; font-size: 13px; }
+  .guide-steps button .n { margin-right: 3px; }
+  .guide-steps .long { display: none; }
+  .guide-steps .short { display: inline; }
+  #guide-next { padding: 4px 8px; }
+}
+
+/* ---------- save your build ---------- */
+.save-sheet { width: min(720px, 100%); }
+.save-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.save-head button { min-height: 36px; padding: 6px 12px; }
+.save-summary { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; }
+.save-summary b { font-size: 16px; }
+.save-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.save-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 13px; }
+.save-chip i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); display: inline-block; }
+.save-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+.save-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.save-qr canvas { width: 200px; height: 200px; background: #fff; border-radius: 10px; padding: 4px; image-rendering: pixelated; }
+.save-scan { font-size: 12px; color: #c9ced8; text-align: center; }
+.build-url { font: 11px/1.35 ui-monospace, monospace; color: #9aa3b2; word-break: break-all; text-align: center; max-height: 46px; overflow: hidden; }
+.lead-form { display: flex; flex-direction: column; gap: 8px; }
+.lead-form h3 { margin: 0; font-size: 16px; }
+.lead-form button[type=submit] { align-self: flex-start; }
+.mailto { display: inline-block; align-self: flex-start; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); text-decoration: none; color: #f2f4f8 !important; }
+.mailto[hidden] { display: none; }
+.lead-status { font-size: 14px; color: #ffd479; }
+.lead-status.ok { color: #5fe39a; }
+@media (max-width: 600px) {
+  .save-grid { grid-template-columns: 1fr; gap: 12px; }
+  .save-qr canvas { width: 168px; height: 168px; }
+}
+
+/* ---------- dealer stats ---------- */
+.stats-note { font-size: 13px; color: #c9ced8; }
+.stats-body { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 14px; }
+.stats-body .k { color: #c9ced8; }
+.stats-body .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.stats-body .wide { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 6px; margin-top: 4px; color: #ffd479; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.stats-actions { flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .guide-line { gap: 3px; }
+  .guide button { padding: 4px 5px; font-size: 12px; }
+  #guide-next { font-size: 0; padding: 4px 8px; }
+  #guide-next::after { content: "Next →"; font-size: 12px; }
+  #guide-toggle { font-size: 12px; }
+  .guide-steps button .n { min-width: 16px; height: 16px; line-height: 16px; }
+}
