@@ -17,6 +17,8 @@ button:disabled { opacity: 0.6; cursor: default; }
 .vr { background: var(--bg); }
 .tabs { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 54px); left: 10px; right: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; z-index: 5; }
 .tabs button { background: var(--bg); font-size: 15px; }
+/* keep the selected car tab green: the rule above would otherwise leave dark text on the dark translucent tab, unreadable over the dark ceiling */
+.tabs button.on { background: #2fbf71; border-color: #2fbf71; color: #06150c; }
 .bottom { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(10,12,16,0.75)); display: flex; flex-direction: column; gap: 8px; align-items: center; z-index: 5; }
 .sounds { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: min(640px, 100%); }
 .sounds button { background: var(--bg); padding: 10px 4px; font-weight: 600; }
