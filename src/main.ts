@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { studioEnvironment, restyleRoom, addProps } from './upgrade';
 import { CARS, CLIPS, SLOTS, type CarDef, type ClipName } from './cars';
 import { CarAudio, makeContext } from './audio';
 import { Panel, type Btn } from './panels';
@@ -23,16 +23,18 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.05;
 renderer.xr.enabled = true;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdfe3e8);
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.9;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a98, 0.9));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+const studioEnv = studioEnvironment();
+scene.environment = pmrem.fromScene(studioEnv, 0.04).texture;
+scene.environmentIntensity = 1.0;
+pmrem.dispose();
+scene.add(new THREE.HemisphereLight(0xfff6ea, 0x3a3a3e, 0.55));
+const sun = new THREE.DirectionalLight(0xfff4e6, 1.35);
 sun.position.set(4, 9, 6);
 scene.add(sun);
 
@@ -89,12 +91,7 @@ let room!: THREE.Group;
 async function bootAll() {
 ownClips = await loadOwn();
 room = (await load('models/showroom.glb')).scene;
-room.traverse((o) => {
-  const m = o as THREE.Mesh;
-  if (!m.isMesh) return;
-  const mat = m.material as THREE.MeshStandardMaterial;
-  if (o.name === 'floor') { mat.roughness = 0.28; mat.color.set(0xb9b9b6); }
-});
+restyleRoom(room);
 scene.add(room);
 const floorMeshes: THREE.Object3D[] = [];
 room.traverse((o) => { if (o.name === 'floor' || o.name === 'plinths') floorMeshes.push(o); });
@@ -162,6 +159,11 @@ for (let i = 0; i < CARS.length; i++) {
   model.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
   cars.push({ def, root, model, audio, dots, runLight, label, tris });
 }
+
+// ---------- visual upgrade: contact shadows + Sculta turntable rims, spec stands, rear lounge ----------
+boot('loading showroom props');
+const upgrade = await addProps(scene, loader, BASE, SLOTS, CARS.map((d) => d.length));
+log(`upgrade:props:${upgrade.calls}calls`);
 
 // ---------- paint studio (one per customizable car: classic sports car + luxury sedan) ----------
 const LUX = CARS.findIndex((d) => d.id === 'luxury');

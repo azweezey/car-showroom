@@ -1,0 +1,8 @@
+# Sleek showroom spec podium / tablet stand (metres, Z-up)
+base = cyl(0.24, 0.03, segs=48, z0=0) | bevel("top_rim", 0.008, segs=2) | mat("brushed_steel", color=(0.72, 0.74, 0.78), metallic=0.85, roughness=0.28)
+plinth = cyl(0.18, 0.04, segs=48, z0=0.03) | bevel("top_rim", 0.006, segs=2) | mat("obsidian", color=(0.12, 0.13, 0.16), metallic=0.2, roughness=0.4)
+post = box(0.07, 0.045, 0.92, z0=0.07) | bevel("vertical", 0.012, segs=2) | mat("obsidian", color=(0.12, 0.13, 0.16), metallic=0.2, roughness=0.4)
+collar = cyl(0.055, 0.03, segs=32, z0=0.98) | bevel("top_rim", 0.004) | mat("brass", color=(0.82, 0.66, 0.34), metallic=0.9, roughness=0.25)
+head_body = box(0.42, 0.28, 0.024) | bevel("all", 0.006, segs=2) | cut(box(0.37, 0.23, 0.012, at=(0, 0, 0.01))) | rot(38, 0, 0) | move(0, 0, 1.035) | mat("obsidian", color=(0.12, 0.13, 0.16), metallic=0.2, roughness=0.4)
+screen = box(0.36, 0.22, 0.006) | rot(38, 0, 0) | move(0, 0.004, 1.039) | mat("obsidian", color=(0.12, 0.13, 0.16), metallic=0.2, roughness=0.4)
+

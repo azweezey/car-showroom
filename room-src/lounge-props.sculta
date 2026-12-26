@@ -1,0 +1,35 @@
+# Rear consultation lounge (metres, Z-up). Modelled in place for the three.js room:
+# glTF export maps (x, y, z) -> (x, z, -y), so the back wall (three z = -6.5) is +Y here.
+# Replaces the plain back-left counter and right bench in the app.
+# Materials: walnut body, dark stone tops, brushed steel, fabric, planter green. 5 draw calls total (merged per material).
+smooth(35)
+
+# ---- consultation counter, back centre-left, long axis along the wall
+counter = box(4.2, 0.78, 0.98, at=(-1.6, 5.75, 0), z0=0.06) | bevel("vertical", 0.18, segs=5)
+  | mat("walnut", color=(0.30, 0.18, 0.10), roughness=0.42)
+counter_plinth = box(3.9, 0.62, 0.06, at=(-1.6, 5.75, 0), z0=0) | bevel("vertical", 0.08, segs=2)
+  | mat("steel", color=(0.55, 0.56, 0.58), metallic=0.9, roughness=0.3)
+counter_top = box(4.5, 0.92, 0.05, at=(-1.6, 5.75, 0), z0=1.04) | bevel("all", 0.012, segs=2)
+  | mat("stone", color=(0.16, 0.16, 0.17), metallic=0.05, roughness=0.18)
+
+# ---- two minimal bar stools on the room side of the counter
+def stool_seat(x, y) = cyl(0.19, 0.07, segs=32, z0=0.66) | bevel("all", 0.015, segs=2) | move(x, y, 0) | mat("fabric", color=(0.36, 0.31, 0.27), roughness=0.9)
+def stool_stem(x, y) = cyl(0.025, 0.64, segs=16, z0=0.03) | move(x, y, 0) | mat("steel", color=(0.55, 0.56, 0.58), metallic=0.9, roughness=0.3)
+def stool_foot(x, y) = cyl(0.17, 0.03, segs=32, z0=0) | bevel("top_rim", 0.006, segs=2) | move(x, y, 0) | mat("steel", color=(0.55, 0.56, 0.58), metallic=0.9, roughness=0.3)
+stool_seats = union([stool_seat(x, 4.85) for x in [-2.5, -0.7]])
+stool_steel = union([stool_stem(x, 4.85) for x in [-2.5, -0.7]] + [stool_foot(x, 4.85) for x in [-2.5, -0.7]])
+
+# ---- low architectural bench, back right
+bench = box(2.6, 0.62, 0.40, at=(4.6, 5.8, 0), z0=0.05) | bevel("vertical", 0.08, segs=3) | bevel("top_rim", 0.03, segs=2)
+  | mat("fabric", color=(0.36, 0.31, 0.27), roughness=0.9)
+bench_base = box(2.4, 0.46, 0.05, at=(4.6, 5.8, 0), z0=0) | mat("steel", color=(0.55, 0.56, 0.58), metallic=0.9, roughness=0.3)
+
+# ---- planter accents: back-left corner, between counter and bench, back-right corner
+def planter(x, y, w) = box(w, 0.6, 0.46, at=(x, y, 0), z0=0) | bevel("vertical", 0.05, segs=2)
+  | cut(box(w - 0.08, 0.52, 0.2, at=(x, y, 0), z0=0.34))
+  | mat("stone", color=(0.16, 0.16, 0.17), metallic=0.05, roughness=0.18)
+def soil(x, y, w) = box(w - 0.09, 0.51, 0.04, at=(x, y, 0), z0=0.34) | mat("stone", color=(0.16, 0.16, 0.17), metallic=0.05, roughness=0.18)
+def shrub(x, y, r) = sphere(r, segs=16, rings=10) | scale(1, 1, 0.8) | move(x, y, 0.38 + r * 0.55) | mat("leaf", color=(0.16, 0.30, 0.15), roughness=0.85)
+planters = union([planter(-8.6, 5.75, 1.3), planter(2.0, 5.8, 0.9), planter(7.6, 5.75, 1.3)])
+soils = union([soil(-8.6, 5.75, 1.3), soil(2.0, 5.8, 0.9), soil(7.6, 5.75, 1.3)])
+shrubs = union([shrub(-8.85, 5.75, 0.26), shrub(-8.35, 5.75, 0.22), shrub(2.0, 5.8, 0.24), shrub(7.35, 5.75, 0.22), shrub(7.85, 5.75, 0.26)])

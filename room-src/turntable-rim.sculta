@@ -1,0 +1,15 @@
+# Illuminated beveled turntable rim for the showroom plinths (metres, Z-up).
+# Plinth: radius 2.90, top at 0.08. Existing brushed rim (2.88..2.92) is hidden in the app.
+# Ring hugs the plinth edge: inner 2.895 (slightly embedded), outer 2.985 (neighbours are 6 m apart).
+# Two parts = two materials: dark brushed steel ring + warm champagne LED accent on the outer face.
+smooth(40)
+
+# outer groove for the LED strip: r 2.968..2.985, z 0.020..0.044
+rim = pipe(2.985, 2.895, 0.070, segs=48, z0=0) | bevel("all", 0.008, segs=1)
+  | cut(pipe(3.05, 2.968, 0.024, segs=48, z0=0.020))
+  | mat("brushed_steel", color=(0.30, 0.31, 0.33), metallic=0.9, roughness=0.32)
+
+# LED strip sits in the recessed groove on the outer face (groove floor at r=2.968)
+led = pipe(2.976, 2.968, 0.022, segs=48, z0=0.021)
+  | mat("led", color=(1.0, 0.93, 0.80), metallic=0.0, roughness=0.4, emissive=(1.0, 0.86, 0.62))
+
